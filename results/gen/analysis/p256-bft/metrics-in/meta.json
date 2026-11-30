@@ -1,0 +1,13 @@
+{
+ "dump": "results/gen/dump/p256-bft-full",
+ "systems": {
+  "bft": "dit-B-v_cbr48_qam16_blind-5to5_repa0.5_ft_s0",
+  "bft15": "dit-B-v_cbr48_qam16_blind-5to5_repa0.5_ft_s0@g1.5"
+ },
+ "snrs": [
+  -5.0,
+  0.0,
+  5.0
+ ],
+ "n": 1000
+}
