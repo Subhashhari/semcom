@@ -112,6 +112,9 @@ CNN256_CONV_FT = CNN256_BASE + ["--out-dir", CONV256, "--init-from", f"{CONV256}
                                 "--steps", "36000", "--patience", "10"]
 REPA = ["--repa-weight", "0.5", "--repa-depth", "4"]
 DATA_OUT = "results/gen/p256-data"
+DATA_LONG = "results/gen/p256-data-long"  # E-P6: DiT-B pretraining continued to convergence
+BX100 = "dit-B-v_cbr48_qam16_blind-5to5_repa0.5_ximagenet100500-500_s0"
+BFT = "dit-B-v_cbr48_qam16_blind-5to5_repa0.5_ft_s0"
 DATA256 = DIT256 + REPA + GEN_STEPS + ["--out-dir", DATA_OUT, "--extra-train", "data/imagenet100_500",
                                        "--extra-per-class", "500"]
 
@@ -119,7 +122,10 @@ DATA256 = DIT256 + REPA + GEN_STEPS + ["--out-dir", DATA_OUT, "--extra-train", "
 def FT256(size: str) -> list[str]:
     """Fine-tune the extra-data model of this DiT size on Imagenette alone, to convergence."""
     src = f"{DATA_OUT}/dit-{size}-v_cbr48_qam16_blind-5to5_repa0.5_ximagenet100500-500_s0"
-    extra = ["--dit-size", "B", "--grad-checkpoint"] if size == "B" else []
+    # Checkpointing for DiT-S too (27 Nov): same results, about 17% slower, but a peak of 2.5 GB
+    # instead of 5.8 GB, so nothing spills into system RAM and no allocator setting is needed
+    # (expandable_segments crashed runs under WSL; a GC threshold cut the speed to a third).
+    extra = (["--dit-size", "B"] if size == "B" else []) + ["--grad-checkpoint"]
     return DIT256 + REPA + GEN_STEPS + extra + ["--out-dir", DATA_OUT, "--init-from", src, "--tag", "ft",
                                                "--steps", "60000"]
 
@@ -182,8 +188,32 @@ STAGES.update({
     # (the 128 px recipe W1-F1: 100k + 20k steps there). DiT-B needs activation checkpointing on 8 GB.
     "dit256-x100": [DATA256 + ["--steps", "100000"] + TESTS[1]],
     "dit256-x100-ft": [FT256("S") + t for t in TESTS],
+    # The finished fine-tune scored at the default sampler (guidance 1.5, E-P1); evaluation only.
+    "x100ft-cfg15": [FT256("S") + TESTS[1] + ["--eval-cfg-scale", "1.5", "--eval-suffix", "spread-cfg1p5"]],
     "dit256b-x100": [DATA256 + ["--dit-size", "B", "--grad-checkpoint", "--steps", "80000"] + TESTS[1]],
     "dit256b-x100-ft": [FT256("B") + t for t in TESTS],
+    # 1 Dec (gates D and M passed: extra data, DiT-B). The DiT-B fine-tune (best at 8k, converged by
+    # patience at 24k: DiT-B overfits Imagenette's 9.5k images quickly) is the best receiver so far:
+    # score it at the default sampler and on the pre-registered metric list (guidance 1.0 and 1.5).
+    "bft-cfg15": [FT256("B") + TESTS[1] + ["--eval-cfg-scale", "1.5", "--eval-suffix", "spread-cfg1p5"]],
+    "bft-metrics": [
+        ["scripts/gen_analysis/dump.py", "results/gen/dump/p256-bft-full", "1000", "-5,0,5",
+         f"{DATA_OUT}/{BFT}", f"{DATA_OUT}/{BFT}@1.5", "--base", "configs/gen/p256.yaml", "--keep", "1",
+         "--samples", "0"],
+        ["scripts/gen_analysis/semantic_metrics.py", "results/gen/dump/p256-bft-full",
+         "results/gen/analysis/p256-bft/metrics", f"bft={BFT}", f"bft15={BFT}@g1.5", "--snrs", "-5,0,5",
+         "--batch", "16"]],
+    # E-P6: DiT-B's pretraining was still improving at its 80k cap (validation loss -0.7% over the
+    # last 10k), so continue it to the patience rule (cap 200k) in its own folder, then fine-tune
+    # briefly on Imagenette (the first fine-tune's best was at 8k).
+    "dit256b-x100-long": [["continue", f"{DATA_OUT}/{BX100}", DATA_LONG],
+                          DATA256 + ["--dit-size", "B", "--grad-checkpoint", "--steps", "200000",
+                                     "--out-dir", DATA_LONG] + TESTS[1]],
+    "dit256b-x100-long-ft": [DIT256 + REPA + GEN_STEPS + ["--dit-size", "B", "--grad-checkpoint", "--out-dir",
+                                                          DATA_LONG, "--init-from", f"{DATA_LONG}/{BX100}",
+                                                          "--tag", "ft", "--steps", "30000"] + t
+                             for t in TESTS + [TESTS[1] + ["--eval-cfg-scale", "1.5",
+                                                           "--eval-suffix", "spread-cfg1p5"]]],
     "cnn256": [CNN256 + ["--steps", "40000"] + TESTS[1]],
     "cnn256-ft": [CNN256_FT + t for t in TESTS],
     # Reconstructions for the analysis suite (scripts/gen_analysis/specs/p256.json): the same 1,000
