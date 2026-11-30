@@ -28,39 +28,31 @@ tracking. **The paper's headline (user, 26 Nov) is the perceptual result:** a
 constellation-constrained diffusion receiver that beats a learned JSCC on most perceptual and
 semantic metrics. The SNR study is the second, supporting result.
 
-**Running now**
+**Best receiver (1 Dec): DiT-B, extra data, fine-tuned, guidance 1.5.** Spread set at -5 / 0 / +5 dB:
+FID 60.4 / 37.6 / 30.2 (CNN 129.2 / 59.3 / 42.9), LPIPS 0.308 / 0.210 / 0.167, DINOv2
+0.535 / 0.729 / 0.803, top-1 67.7 / 96.1 / 99.1%, PSNR 16.97 / 19.37 / 20.79 dB (CNN 18.46 / 21.29 /
+22.79). The DiT-S REPA receiver at guidance 1.5 already beats the CNN, confirmed on both halves, on
+every perceptual, realism and meaning score of the pre-registered list except ties on detection,
+CLIP zero-shot and the caption-text score; the CNN keeps PSNR
+(`results/gen/analysis/p256-repa-cfg15/report`).
+
+**Running now (1 Dec 02:00 IST)**
 
 | Where | What | Plan ID | Expected |
 |---|---|---|---|
-| RTX 5060, tmux `q2` (`~/queue3.sh`, log `~/queue2.log`) | `dit256-x100` (DiT-S + REPA on Imagenette + the ImageNet-100 subset, 100k steps), then `repa-cfg15-metrics` (the full metric list at guidance 1.5; failed once with a CUDA error, retried at batch 16), `dit256-x100-ft`, `dit256b-x100`, `dit256b-x100-ft`, `cnn256-conv-ft-long` (order in `~/queue2_stages.txt`) | E-P5, C1, E-P7, E-B3 | E-P5 pretraining about 13:00 UTC 27 Nov, fine-tuning about 22:00 UTC; DiT-B about 29 Nov |
-| RTX 5060, tmux `wd` (log `~/watchdog.log`) | Watchdog: relaunches `q2` if it dies, kills a stage whose log is silent for 90 min (the queue retries it from its checkpoint, up to 20 failures; give-ups in `~/queue2_gaveup.txt`) | | |
-| Kaggle (all four accounts) | This week's quota is spent; it resets 28 Nov 00:00 UTC | | |
-
-**Queued on Kaggle for 28 Nov 00:05 UTC** (two sessions per account at once):
-
-| Account | Jobs | Plan ID |
-|---|---|---|
-| own | `e-a7-analog-2` (analog REPA, resumes at 63k); `e-p3-haste` (REPA off from 40k) | E-A7, E-P3 |
-| subhashhhh | `e-p3-repa1-2` (resumes at 34.7k); `e-p3-irepa` | E-P3 |
-| venkatrrr | `e-p3-base-2` (resumes at 37.4k); `e-p3-rope` (RoPE + qk-norm) | E-P3 |
-| venkat96r | `a256-tx-2` (study A); `e-p3-ln` (logit-normal timesteps) | study A, E-P3 |
-
-Each screen has a `-2` session that pushes only if the first stops on its time cap, and every
-E-P3/E-A7 job also scores the test set at guidance 1.5. The queue runner
-(`scripts/kaggle_queue.py .kaggle_jobs/queue.json --watch`) must be alive on the development PC:
-it pushes the queue and re-pushes a session that ends in error (up to 2 retries, 7.2).
+| RTX 5060, tmux `q2` (`~/queue3.sh`, log `~/queue2.log`) | `bft-metrics` (DiT-B fine-tune, full metric list at guidance 1.0 and 1.5), then `dit256b-x100-long` (DiT-B pretraining from 80k to the patience rule, cap 200k) and `dit256b-x100-long-ft` (cap 30k) | C1, E-P6 | Metrics about 1 Dec 05:00 IST; pretraining up to about 2-3 Dec |
+| RTX 5060, tmux `wd` | Watchdog: relaunches `q2`, kills a stage silent for 90 min; retries up to 20 | | |
+| Kaggle, pushed 30 Nov 20:31 UTC | own: `e-a7-analog-2`, `e-p3-haste`; subhashhhh: `e-p3-repa1-2`, `e-p3-irepa`, then `e-a1-told` (told REPA, E-A1; `-2` on 5 Dec); venkatrrr: `e-p3-base-2`, `e-p3-rope`; venkat96r: `a256-tx-2`, `e-p3-ln` | E-P3, E-A7, E-A1, study A | Screens about 1 Dec 16:00 IST |
+| Development PC | `kaggle_queue.py --watch` (pushes and retries); `scripts/gen_analysis/screen_watch.py` (stops a screen that is behind the 60k baseline on every validation score from 20k, rule in 6.1); session alert monitor | | |
 
 **Next decisions**
 
 | When | Decision | Input |
 |---|---|---|
-| 27 Nov (done) | Default sampler: **10 DDIM steps, eta 0, guidance 1.5** for the headline; every comparison is also scored at guidance 1.0 | E-P1 sweep (3.1, log) |
-| 27 Nov (done) | DiT-B (E-P7) queued after E-P5, 80k cap (probe: fits only with checkpointing, about 0.9 it/s) | Probe, log |
-| 27 Nov (done) | **Gate D passes:** the extra data helps (paired gains in PSNR, LPIPS, top-1; nothing worse) | E-P5 test set (log) |
-| 28 Nov, evening | **Gate L:** which recipe levers enter the final receiver | E-P3 screen (60k, test set, paired) |
-| 28 Nov (done) | **Gate M: DiT-B** (ahead on every test score at every SNR) | E-P7 vs E-P5 (log) |
-| 29-30 Nov | Start the final receiver (E-P6), on the 5060 (with the extra data if gate D passes) and on Kaggle (Imagenette only, the data-matched comparison) | Gates D, L, M |
-| 8 Dec | Fallback if E-P6 is not converged: report the 24 Nov receiver | |
+| 1 Dec evening | **Gate L:** does any lever beat the 60k baseline clearly (paired, test set)? If one does by a margin worth a from-scratch DiT-B run (about 30 h on the 5060), start it with the data; else E-P6 stays the continued DiT-B | E-P3 screens |
+| About 3 Dec | E-P6 final: the continued DiT-B fine-tune vs the current one (paired) | `dit256b-x100-long-ft` |
+| 3-9 Dec | Analyses on the final receiver: E-A2 posterior, E-A3 failures, E-A4 mechanism, E-A5 Kodak/CLIC (to code), E-A6 KID/CMMD | |
+| 8 Dec | Fallback: report the current DiT-B fine-tune (already better than every earlier receiver) | |
 
 ## 2. The system
 
