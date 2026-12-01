@@ -52,3 +52,22 @@ def test_jobs_past_the_watch_window_are_closed(monkeypatch):
     monkeypatch.setattr(kq, "status", lambda n: "error")
     assert not kq.watch(queue)
     assert "no final status" in queue[0]["outcome"] and len(queue) == 1
+
+
+def test_push_attaches_datasets_and_a_retry_keeps_them(monkeypatch):
+    kq = load()
+    calls = []
+
+    class Done:
+        returncode, stdout, stderr = 0, "Kernel version 1 successfully pushed.", ""
+
+    monkeypatch.setattr(kq.subprocess, "run", lambda cmd, **kw: calls.append(cmd) or Done())
+    e = {"name": "j", "runner": "posterior", "plans": ["--p"], "dataset": ["me/j-runs"], "state": "pushed",
+         "pushed_at": datetime.now(timezone.utc).isoformat()}
+    assert kq.push(e)[0]
+    cmd = calls[0]
+    assert cmd[cmd.index("--runner") + 1] == "posterior" and cmd[cmd.index("--dataset") + 1] == "me/j-runs"
+    monkeypatch.setattr(kq, "status", lambda n: "error")
+    queue = [e]
+    kq.watch(queue)
+    assert queue[1]["dataset"] == ["me/j-runs"] and queue[1]["runner"] == "posterior"

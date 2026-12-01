@@ -79,6 +79,8 @@ def push(e: dict) -> tuple[bool, str]:
         cmd += ["--plan", p]
     for j in e.get("input_job", []):
         cmd += ["--input-job", j]
+    for d in e.get("dataset", []):  # e.g. the <job>-runs dataset of an --input-run push, for a retry
+        cmd += ["--dataset", d]
     out = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, env={**os.environ, "PYTHONUTF8": "1"})
     text = (out.stdout + out.stderr).strip()
     ok = out.returncode == 0 and "successfully pushed" in text
@@ -141,7 +143,7 @@ def watch(queue: list[dict]) -> bool:
             print(f"[{now()}] {e['name']} ended in {s}; no retries left", flush=True)
             continue
         new = f"{root}-r{tries + 1}"
-        retry = {k: e[k] for k in ("token_file", "plans", "input_job", "resume_of", "runner") if k in e}
+        retry = {k: e[k] for k in ("token_file", "plans", "input_job", "resume_of", "runner", "dataset") if k in e}
         retry.update(name=new, after=[], retry_of=root)
         queue.append(retry)
         for x in queue:  # queued jobs that waited on the failed one wait on its retry
