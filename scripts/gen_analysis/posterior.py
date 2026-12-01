@@ -14,10 +14,16 @@ channel noise. Saves OUT.npz:
     spread_<eta>_<snr>   (N,)    per-image mean unbiased variance across the K draws
     draw0_<eta>_<snr>, mean_<eta>_<snr>  uint8 (len(kept), 3, H, W)  draw 0 and the K-draw mean
                                  of every KEEP-th image, for perceptual metrics elsewhere
+    pd_psnr_<tag>, pd_lpips_<tag>  (len(ALPHAS), N)  the perception-distortion curve from one
+                                 received signal (1 Dec): per-image PSNR and LPIPS-Alex of the
+                                 blends (1 - a) draw0 + a mean, a in ALPHAS; pd_fid_<tag> their FID
+                                 against the N originals (--pd; needs lpips and torchmetrics)
+Tags are <eta>_<snr>, plus _g<G> for a guidance scale G other than 1 (--cfgs; the default sampler
+of 27 Nov is guidance 1.5: does guidance narrow the posterior?).
 and prints a summary (PSNR of one draw vs the k-draw means, the predicted gain, spread ratio).
 
 usage: posterior.py RUN_DIR OUT.npz [--n 1000] [--k 8] [--snrs -5,0,5] [--etas 0,1] [--keep 5]
-                    [--steps 10]
+                    [--steps 10] [--cfgs 1,1.5] [--pd]
 """
 import sys
 from pathlib import Path
@@ -31,6 +37,9 @@ from semcom.gen.evaluate import load_run, seed_of  # noqa: E402
 from semcom.gen.frozen import load_frozen  # noqa: E402
 
 argv = sys.argv[1:]
+if "--wandb-mode" in argv:  # appended by the Kaggle runner; not used here
+    i = argv.index("--wandb-mode")
+    del argv[i:i + 2]
 
 
 def opt(flag, default):
@@ -46,12 +55,20 @@ n, K = int(opt("--n", "1000")), int(opt("--k", "8"))
 snrs = [float(v) for v in opt("--snrs", "-5,0,5").split(",")]
 etas = [float(v) for v in opt("--etas", "0,1").split(",")]
 keep, steps = int(opt("--keep", "5")), int(opt("--steps", "10"))
+cfgs = [float(v) for v in opt("--cfgs", "1").split(",")]
+pd = "--pd" in argv
+argv = [a for a in argv if a != "--pd"]
+ALPHAS = (0.0, 0.25, 0.5, 0.75, 1.0)
 run, out = R / argv[0], Path(argv[1])
 if K < 2:
     raise SystemExit("--k must be >= 2 (the spread needs two draws)")
 
 dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 model, cfg = load_run(run, dev)
+if not (cfg.cache_dir / "test_images.npy").exists():  # a fresh Kaggle session: build the cache first
+    from semcom.gen.data import prepare  # noqa: E402
+
+    prepare(cfg, dev)
 vae, _ = load_frozen(cfg, dev)
 images = np.load(cfg.cache_dir / "test_images.npy", mmap_mode="r")
 lat_all = np.load(cfg.cache_dir / "test_latents.npy", mmap_mode="r")
@@ -78,9 +95,18 @@ def to8(t):
     return (t.clamp(0, 1) * 255).round().byte().cpu().numpy()
 
 
+if pd:
+    import lpips
+    from torchmetrics.image.fid import FrechetInceptionDistance
+
+    lp_net = lpips.LPIPS(net="alex", verbose=False).to(dev).eval()
+
 res, lines = {}, []
-for eta in etas:
-    for s in snrs:
+for eta, s, g in [(e, s, g) for g in cfgs for e in etas for s in snrs]:  # body kept at its old depth
+        tag = f"{eta:g}_{s:g}" + (f"_g{g:g}" if g != 1.0 else "")
+        if pd:
+            fids = [FrechetInceptionDistance(feature=2048, normalize=True).to(dev) for _ in ALPHAS]
+            pd_psnr, pd_lp = np.zeros((len(ALPHAS), n)), np.zeros((len(ALPHAS), n))
         mse = np.zeros((K, n), np.float64)
         spread = np.zeros(n, np.float64)
         d0, mn = [], []
@@ -96,17 +122,28 @@ for eta in etas:
                 key = ("sample", s, steps, b) if j == 0 else ("draw", s, b, j)
                 sg = torch.Generator(device=dev).manual_seed(seed_of(*key))
                 with torch.no_grad():
-                    xj = model.reconstruct(batch, snr_t, vae, steps, chg, sg, eta=eta).float()
+                    xj = model.reconstruct(batch, snr_t, vae, steps, chg, sg, eta=eta, cfg_scale=g).float()
                 if j == 0:
+                    x_first = xj
                     d0.append(to8(xj[[p - sl.start for p in kept if sl.start <= p < sl.stop]]))
                 total += xj
                 sq += xj * xj
                 mse[j, sl] = ((total / (j + 1) - x) ** 2).mean(dim=(1, 2, 3)).double().cpu().numpy()
             mean = total / K
             spread[sl] = ((sq - K * mean * mean) / (K - 1)).mean(dim=(1, 2, 3)).double().cpu().numpy()
+            if pd:
+                with torch.no_grad():
+                    for ai, a in enumerate(ALPHAS):
+                        xa = ((1 - a) * x_first + a * mean).clamp(0, 1)
+                        pd_psnr[ai, sl] = (10 * torch.log10(1 / ((xa - x) ** 2).mean(dim=(1, 2, 3)).clamp_min(1e-10))).cpu().numpy()
+                        pd_lp[ai, sl] = lp_net(xa * 2 - 1, x * 2 - 1).flatten().cpu().numpy()
+                        fids[ai].update(x, real=True)
+                        fids[ai].update(xa, real=False)
             mn.append(to8(mean[[p - sl.start for p in kept if sl.start <= p < sl.stop]]))
-        tag = f"{eta:g}_{s:g}"
         res[f"mse_{tag}"], res[f"spread_{tag}"] = mse, spread
+        if pd:
+            res[f"pd_psnr_{tag}"], res[f"pd_lpips_{tag}"] = pd_psnr, pd_lp
+            res[f"pd_fid_{tag}"] = np.array([f.compute().item() for f in fids])
         res[f"draw0_{tag}"], res[f"mean_{tag}"] = np.concatenate(d0), np.concatenate(mn)
         psnr = lambda e: 10 * np.log10(1 / e).mean()  # noqa: E731 (mean per-image PSNR)
         ks = [k for k in (1, 2, 4, 8, 16, 32) if k <= K]
@@ -114,9 +151,13 @@ for eta in etas:
                          for k in ks[1:])
         # error of the K-draw mean = (1 + 1/K) MMSE for an exact sampler; spread estimates MMSE
         ratio = spread.mean() / (mse[K - 1].mean() / (1 + 1 / K))
-        lines.append(f"eta {eta:g}, {s:+g} dB: one draw {psnr(mse[0]):.2f} dB; mean gains {gains}; "
+        lines.append(f"guidance {g:g}, eta {eta:g}, {s:+g} dB: one draw {psnr(mse[0]):.2f} dB; mean gains {gains}; "
                      f"spread / MMSE-estimate {ratio:.2f} (1 for an exact posterior sampler)")
-        print(lines[-1], flush=True)
+        if pd:
+            lines.append("  P-D from one signal (blend a: PSNR / LPIPS / FID): " + "; ".join(
+                f"a={a:g} {pd_psnr[i].mean():.2f} / {pd_lp[i].mean():.3f} / {res[f'pd_fid_{tag}'][i]:.1f}"
+                for i, a in enumerate(ALPHAS)))
+        print("\n".join(lines[-2:] if pd else lines[-1:]), flush=True)
 
 np.savez_compressed(out, index=idx, kept=kept, K=K, steps=steps, **res)
 print("wrote", out)
