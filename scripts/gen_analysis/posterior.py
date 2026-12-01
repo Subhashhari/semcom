@@ -57,9 +57,15 @@ etas = [float(v) for v in opt("--etas", "0,1").split(",")]
 keep, steps = int(opt("--keep", "5")), int(opt("--steps", "10"))
 cfgs = [float(v) for v in opt("--cfgs", "1").split(",")]
 pd = "--pd" in argv
-argv = [a for a in argv if a != "--pd"]
+dry = "--dry-run" in argv  # kaggle_jobs push checks the plan this way
+argv = [a for a in argv if a not in ("--pd", "--dry-run")]
 ALPHAS = (0.0, 0.25, 0.5, 0.75, 1.0)
 run, out = R / argv[0], Path(argv[1])
+if dry:
+    if not (run / "config.yaml").exists():
+        raise SystemExit(f"{run}: no config.yaml")
+    print(f"posterior: {run.name}, n={n}, K={K}, SNRs {snrs}, etas {etas}, guidance {cfgs}, pd={pd} -> {out}")
+    sys.exit(0)
 if K < 2:
     raise SystemExit("--k must be >= 2 (the spread needs two draws)")
 
