@@ -214,6 +214,15 @@ STAGES.update({
                                                           "--tag", "ft", "--steps", "30000"] + t
                              for t in TESTS + [TESTS[1] + ["--eval-cfg-scale", "1.5",
                                                            "--eval-suffix", "spread-cfg1p5"]]],
+    # Gate L (1 Dec): of the E-P3 screens only HASTE (REPA off for the last third) beat the 60k
+    # baseline, by about +0.13 dB PSNR and -0.007 LPIPS at every SNR; too little for a from-scratch
+    # DiT-B. Its cheap form on the final receiver: the same fine-tune with REPA off throughout
+    # (--repa-stop 1), paired against dit256b-x100-long-ft on the test sets.
+    "dit256b-x100-long-ft-haste": [DIT256 + REPA + GEN_STEPS + ["--dit-size", "B", "--grad-checkpoint", "--out-dir",
+                                                                DATA_LONG, "--init-from", f"{DATA_LONG}/{BX100}",
+                                                                "--tag", "ft", "--steps", "30000", "--repa-stop", "1"] + t
+                                   for t in TESTS + [TESTS[1] + ["--eval-cfg-scale", "1.5",
+                                                                 "--eval-suffix", "spread-cfg1p5"]]],
     "cnn256": [CNN256 + ["--steps", "40000"] + TESTS[1]],
     "cnn256-ft": [CNN256_FT + t for t in TESTS],
     # Reconstructions for the analysis suite (scripts/gen_analysis/specs/p256.json): the same 1,000
