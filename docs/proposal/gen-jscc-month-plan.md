@@ -4,7 +4,7 @@ The single place to find where the generative JSCC work stands, what is running,
 and why. It is meant to let anyone (or any later session) pick up the work without the
 conversation that produced it.
 
-- **Last rewritten 26 Nov 2026; status updated 27 Nov.** Experiments freeze on **11 Dec**; anything unfinished then is
+- **Last rewritten 26 Nov 2026; status updated 1 Dec.** Experiments freeze on **11 Dec**; anything unfinished then is
   cut, not extended.
 - Section 8 (Log) is the dated record of every result. Add a row there for every finished
   experiment, and update sections 1 and 5.2 when something changes.
@@ -13,15 +13,16 @@ conversation that produced it.
 - The literature behind the 26 Nov decisions is in `reports/DiT JSCC path to paper.md` and
   `research_notes/` (local only, not committed).
 
-## 1. Status at a glance (27 Nov)
+## 1. Status at a glance (1 Dec)
 
-**Where the work stands.** The current receiver is a blind 16-QAM DiT-S with REPA, converged on
-24 Nov. Against a converged CNN deep JSCC, at the same 4,096 symbols per 256 px image:
-- it beats or ties the CNN on every meaning score and is far more realistic;
-- it loses 1.6 to 2.1 dB PSNR;
-- **with guidance 1.5 (no retraining, 27 Nov)** its lead widens on every perceptual score and
-  FID at +5 dB turns from a narrow loss (43.8 vs 42.9) into a clear win (34.3), for 0.2 to 0.4 dB
-  more PSNR loss (3.1, E-P1).
+**Where the work stands.** The best receiver is a blind 16-QAM DiT-B with REPA, pretrained on an
+ImageNet-100 subset plus Imagenette and fine-tuned on Imagenette (gates D and M passed 1 Dec),
+sampled with guidance 1.5. Against a converged CNN deep JSCC, at the same 4,096 symbols per 256 px
+image, it wins every pre-registered perceptual, realism and meaning metric, confirmed on both
+halves of the test images; the CNN keeps PSNR (1.5 to 2.0 dB); detection and the caption-text
+score tie (3.1). E-P6 (that DiT-B's pretraining continued to convergence, then fine-tuned) is
+training; the DiT-S REPA receiver of 24 Nov is the fallback. Of the analyses, only E-A2 (posterior)
+and the full metric list exist; E-A3 to E-A6 are still to code (5.2).
 
 The SNR study (study A) is complete: the receiver needs no noise-level knowledge, given gain
 tracking. **The paper's headline (user, 26 Nov) is the perceptual result:** a
@@ -36,20 +37,20 @@ every perceptual, realism and meaning score of the pre-registered list except ti
 CLIP zero-shot and the caption-text score; the CNN keeps PSNR
 (`results/gen/analysis/p256-repa-cfg15/report`).
 
-**Running now (1 Dec 02:00 IST)**
+**Running now (1 Dec 12:00 IST)**
 
 | Where | What | Plan ID | Expected |
 |---|---|---|---|
-| RTX 5060, tmux `q2` (`~/queue3.sh`, log `~/queue2.log`) | `bft-metrics` (DiT-B fine-tune, full metric list at guidance 1.0 and 1.5), then `dit256b-x100-long` (DiT-B pretraining from 80k to the patience rule, cap 200k) and `dit256b-x100-long-ft` (cap 30k) | C1, E-P6 | Metrics about 1 Dec 05:00 IST; pretraining up to about 2-3 Dec |
-| RTX 5060, tmux `wd` | Watchdog: relaunches `q2`, kills a stage silent for 90 min; retries up to 20 | | |
-| Kaggle, pushed 30 Nov 20:31 UTC | own: `e-a7-analog-2`, `e-p3-haste`; subhashhhh: `e-p3-repa1-2`, `e-p3-irepa`, then `e-a1-told` (told REPA, E-A1; `-2` on 5 Dec); venkatrrr: `e-p3-base-2`, `e-p3-rope`; venkat96r: `a256-tx-2`, `e-p3-ln` | E-P3, E-A7, E-A1, study A | Screens about 1 Dec 16:00 IST |
-| Development PC | `kaggle_queue.py --watch` (pushes and retries); `scripts/gen_analysis/screen_watch.py` (stops a screen that is behind the 60k baseline on every validation score from 20k, rule in 6.1); session alert monitor | | |
+| RTX 5060, tmux `q2` (`~/queue3.sh`, log `~/queue2.log`) | `dit256b-x100-long` (DiT-B pretraining continued, resumed at 90k after the 1 Dec slowdown, 1.33 it/s, patience rule, cap 200k), then `dit256b-x100-long-ft` (cap 30k, tests at guidance 1.0 and 1.5) | E-P6 | Pretraining by about 2 Dec late (cap); fine-tune and tests about 3 Dec midday IST |
+| RTX 5060, tmux `wd` (`~/watchdog.sh`) | Relaunches `q2`; kills a stage silent for 90 min; restarts a stage whose speed collapses (GPU memory spilling, 7.2), which does not count towards the 20-failure cap | | |
+| Kaggle | Running: `e-p3-irepa` (subhashhhh), `e-p3-rope` (venkatrrr), `e-p3-ln` (venkat96r), `e-a7-analog-2` (own), `e-a1-told` (subhashhhh; `-2` on 5 Dec). Done: `e-p3-base-2`, `e-p3-repa1-2`, `e-p3-haste` (60k in one session), `a256-tx-2` | E-P3, E-A7, E-A1, study A | Screens about 1 Dec 14:00-16:00 IST |
+| Development PC | `kaggle_queue.py --watch` (pushes and retries); `screen_watch.py` (records screens as they finish: Kaggle serves no log for a running notebook, so it cannot stop a single-session screen early); gate L script (fetch and paired comparison when the screens end); session alert monitor | | |
 
 **Next decisions**
 
 | When | Decision | Input |
 |---|---|---|
-| 1 Dec evening | **Gate L:** does any lever beat the 60k baseline clearly (paired, test set)? If one does by a margin worth a from-scratch DiT-B run (about 30 h on the 5060), start it with the data; else E-P6 stays the continued DiT-B | E-P3 screens |
+| 1 Dec evening | **Gate L:** does any lever beat the 60k baseline clearly (paired, test set)? If one does by a margin worth a from-scratch DiT-B run (about 30 h on the 5060), start it with the data; else E-P6 stays the continued DiT-B. HASTE (REPA off for the last third) leads on all six validation scores and, if the test set confirms it, could be applied to the continued DiT-B run without a from-scratch run | E-P3 screens |
 | About 3 Dec | E-P6 final: the continued DiT-B fine-tune vs the current one (paired) | `dit256b-x100-long-ft` |
 | 3-9 Dec | Analyses on the final receiver: E-A2 posterior, E-A3 failures, E-A4 mechanism, E-A5 Kodak/CLIC (to code), E-A6 KID/CMMD | |
 | 8 Dec | Fallback: report the current DiT-B fine-tune (already better than every earlier receiver) | |
@@ -82,11 +83,30 @@ CLIP zero-shot and the caption-text score; the CNN keeps PSNR
 
 ## 3. Results so far
 
-### 3.1 Headline: the REPA receiver against the converged CNN
+### 3.1 Headline: the DiT-B receiver (extra data, guidance 1.5) against the converged CNN (1 Dec)
 
-Spread set (1,000 images), same images and channel noise for both. "Clear" means a paired
-bootstrap 95% interval that excludes 0 on both halves of the images. Report:
-`results/gen/analysis/p256-repa-final/report`.
+Ours / CNN, spread set (1,000 images), same images and channel noise for both. Every score but
+PSNR is a clear win for ours (paired bootstrap 95% interval excluding 0 on both halves of the
+images); detection and the caption-text score tie. Report:
+`results/gen/analysis/p256-bft-cfg15/report` (guidance 1.0: `p256-bft/report`, where DISTS,
+ImageNet top-1 agreement and CLIP zero-shot tie).
+
+| Score (better) | -5 dB | 0 dB | +5 dB |
+|---|---|---|---|
+| FID, 1,000 images (lower) | **60.4** / 129.2 | **37.6** / 59.3 | **30.2** / 42.9 |
+| DreamSim (lower) | **0.256** / 0.432 | **0.155** / 0.234 | **0.118** / 0.172 |
+| DISTS (lower) | **0.213** / 0.266 | **0.170** / 0.200 | **0.149** / 0.172 |
+| LPIPS-Alex (lower) | **0.308** / 0.402 | **0.210** / 0.288 | **0.167** / 0.246 |
+| CLIP similarity (higher) | **0.749** / 0.623 | **0.811** / 0.729 | **0.845** / 0.785 |
+| Caption similarity (higher) | **0.793** / 0.657 | **0.843** / 0.782 | **0.866** / 0.826 |
+| ConvNeXt probability of the right class (higher) | **0.58** / 0.24 | **0.67** / 0.47 | **0.70** / 0.57 |
+| PSNR, dB (higher) | 16.97 / **18.46** | 19.37 / **21.29** | 20.80 / **22.79** |
+
+### 3.1b The DiT-S REPA receiver (24 Nov, guidance 1.0) against the converged CNN
+
+The fallback receiver; every analysis exists for it. Spread set (1,000 images), same images and
+channel noise for both. "Clear" means a paired bootstrap 95% interval that excludes 0 on both
+halves of the images. Report: `results/gen/analysis/p256-repa-final/report`.
 
 | Score (better) | -5 dB | 0 dB | +5 dB | Clear winner |
 |---|---|---|---|---|
@@ -254,24 +274,24 @@ for inference-time levers, and a REPA run at the same step budget for training l
 |---|---|---|---|
 | E-P1 | No-training sweep on the REPA receiver: (a) noise-free ceiling; (b) DDIM steps 10 / 20 / 50 and eta 0 / 0.5 / 1; (c) guidance 1.0 / 1.5 / 2.0 (trained with 10% condition dropout); (d) ft-MSE VAE decoder swap; (e) mean of K draws (with E-A2) | 5060, about 6 h | (b) and (c) done 27 Nov: **guidance 1.5, 10 steps** (3.1); eta via E-A2; (a), (d) optional |
 | E-P2 | LR anneal: REPA weights, 30k steps, peak 5e-5, cosine to 0 (`dit256-repa-anneal`) | 5060, about 4 h + tests | **Done 27 Nov: no gain** (every test score within 0.01 of the REPA receiver; validation loss rose slightly). Closed; E-P6 skips the anneal |
-| E-P3 | Recipe screen, from scratch, 60k steps, REPA on, each against the 60k baseline: baseline; REPA weight 1.0; logit-normal timesteps with flow matching; iREPA projector; HASTE (REPA off from 40k); RoPE + qk-norm; EDM augmentation | Kaggle, about 9 h each | Baseline and REPA 1.0 resume 28 Nov; iREPA, HASTE (stop at 40k), RoPE + qk-norm and logit-normal timesteps coded 27 Nov (flags `--irepa`, `--repa-stop`, `--rope --qk-norm`, `--t-sampling logit_normal`) and queued 28 Nov 00:05 UTC; flow matching and EDM augmentation dropped (sampler rewrite; augmentation would need re-encoding the cached latents) |
+| E-P3 | Recipe screen, from scratch, 60k steps, REPA on, each against the 60k baseline: baseline; REPA weight 1.0; logit-normal timesteps with flow matching; iREPA projector; HASTE (REPA off from 40k); RoPE + qk-norm; EDM augmentation | Kaggle, about 9 h each | Baseline, REPA 1.0 and HASTE done 1 Dec (HASTE ahead of the baseline on all six validation scores, 56-60k); iREPA, RoPE + qk-norm and logit-normal timesteps running, due 1 Dec afternoon IST; then gate L (paired, test set, guidance 1.0 and 1.5). Flow matching and EDM augmentation dropped (sampler rewrite; augmentation would need re-encoding the cached latents) |
 | E-P4 | Start the reverse process from an MSE estimate (the existing regression head, `--reg-weight`; the sampler already takes `x_start` / `start`); sweep the start step as a fidelity knob | 5060 or Kaggle, about 5 h + sweep | Optional; low prior (128 px SDEdit from the CNN failed, g-s3) |
-| E-P5 | More data: ImageNet-100 subset (49,500 images, 99 classes, after the Imagenette-name filter; `data/imagenet100_500` on the 5060, from `scripts/gen_analysis/imagenet100_subset.py`) + Imagenette, DiT-S + REPA, 100k steps; then Imagenette fine-tuning to convergence (cap 60k) (`dit256-x100`, `dit256-x100-ft`) | 5060, about 19 h | Running since 26 Nov 22:00 UTC (data-loading fix restarts at 2k and 4k, 7.3) |
-| E-P6 | Final receiver: kept levers (gate L), data (gate D), size (gate M), to convergence, then E-P2's anneal if it helped | 5060, about 25 h (DiT-S) or 50 h (DiT-B) | 2 Dec |
-| E-P7 | DiT-B (width 768, about 130M) with the extra data and activation checkpointing, 80k cap; then fine-tuning (`dit256b-x100`, `dit256b-x100-ft`) | 5060, about 40 h (estimate) | Queued after E-P5 (probe 26 Nov: DiT-B does not fit 8 GB without checkpointing; with it 4.7 GB, 1.52 it/s synthetic, about 0.9 it/s expected). Early stop if not ahead of E-P5 on validation at 30k |
+| E-P5 | More data: ImageNet-100 subset (49,500 images, 99 classes, after the Imagenette-name filter; `data/imagenet100_500` on the 5060, from `scripts/gen_analysis/imagenet100_subset.py`) + Imagenette, DiT-S + REPA, 100k steps; then Imagenette fine-tuning to convergence (cap 60k) (`dit256-x100`, `dit256-x100-ft`) | 5060, about 19 h | Done: **gate D passed** (paired gains over the REPA receiver, log 30 Nov; FID at guidance 1.0 86.8 / 54.5 / 41.4 vs REPA 88.5 / 53.7 / 43.8; at 1.5 69.0 / 41.9 / 32.2) |
+| E-P6 | Final receiver: kept levers (gate L), data (gate D), size (gate M), to convergence, then E-P2's anneal if it helped | 5060, about 25 h (DiT-B continued) + 6 h fine-tune | Running: `dit256b-x100-long` from 80k (90k after the 1 Dec slowdown restart), cap 200k, then `dit256b-x100-long-ft`; about 3 Dec midday IST, then paired against the current DiT-B fine-tune |
+| E-P7 | DiT-B (width 768, about 130M) with the extra data and activation checkpointing, 80k cap; then fine-tuning (`dit256b-x100`, `dit256b-x100-ft`) | 5060, about 40 h (estimate) | Done: **gate M passed** (ahead of E-P5 on validation; the fine-tune, best at 8k and converged by patience at 24k, is the best receiver, 3.1). Pretraining was not converged at 80k, hence E-P6 |
 
 **Analyses (A).** Each is run first on the 24 Nov REPA receiver, so every figure exists even if
 no lever pays off; re-run on E-P6.
 
 | ID | What | Cost | Claim | Status |
 |---|---|---|---|---|
-| E-A1 | Study A bridge on REPA: told REPA (-5 to 5 dB, AWGN) to convergence; blind vs told, estimated SNR, gain error | Kaggle, 2 sessions | C2 | Optional, week of 5 Dec |
+| E-A1 | Study A bridge on REPA: told REPA (-5 to 5 dB, AWGN) to convergence; blind vs told, estimated SNR, gain error | Kaggle, 2 sessions | C2 | Running: `e-a1-told` (subhashhhh), `-2` on 5 Dec |
 | E-A2 | Posterior-sampler test (`scripts/gen_analysis/posterior.py`, `posterior-repa`): K = 8 draws at -5 / 0 / +5 dB, eta 0 and 1. A posterior sampler's k-draw mean gains 10 log10(2k / (k + 1)) dB over one draw, and spread / error = 1 (Blau & Michaeli 2019; Yan et al. 2021). Then: the mean vs the CNN on PSNR; the perception-distortion curve from one signal (mean/draw blend, eta, steps) | 5060, about 1-2 h | C3 | Done 27 Nov: one draw 16.89 / 19.38 / 20.70 dB (eta 0); the mean of 8 gains +1.43 / +1.39 / +1.42 dB (ideal +2.50) and spread / MMSE = 0.50 (eta 0) or 0.36-0.41 (eta 1, whose single draws are 0.23-0.38 dB better): an under-dispersed sampler. Perception-distortion curve from one signal still to plot |
 | E-A3 | Failure analysis: classifier flips, DETR object additions and drops, and caption contradictions per SNR for DiT, CNN and separation, split into sharp-wrong vs blurry-wrong. Detectors: semantic-space draw disagreement, re-encoding residual per stream (re-transmit the reconstruction, compare with the received symbols), best-of-N. AUROC, risk-coverage curves, split-conformal accept rule | About 6 h GPU | C4 | To code |
 | E-A4 | Mechanism: inference-time erasure of 0 to 100% of the semantic or detail symbols; posterior spread vs SNR (pixel, LPIPS, label entropy) | About 4 h | C5 | To code |
 | E-A5 | Out of distribution and robustness: Kodak (24 images, centre crop to 256 px) and CLIC2020 / DIV2K-val crops, per-image metrics (no FID on Kodak); SNR outside training (existing -10 to +10 dB curve); phase offset/noise, impulsive noise, Rician K | About 6 h + loader | C1 | To code |
 | E-A6 | Compute vs quality (steps 1-50 and draws vs wall-clock on the 5060); KID and CMMD with bootstrap intervals; FID on all 3,425 test images; Kendall tau between metrics | About 3 h | C1 | To code |
-| E-A7 | Cost of the constellation: the REPA receiver with analog symbols, to convergence, paired with 16-QAM REPA on the full metric list | Kaggle, 2 sessions | C1 | Running (`e-a7-analog`) |
+| E-A7 | Cost of the constellation: the REPA receiver with analog symbols, to convergence, paired with 16-QAM REPA on the full metric list | Kaggle, 2 sessions | C1 | Running (`e-a7-analog-2`, the second session) |
 
 **Baselines (B).**
 
@@ -279,7 +299,7 @@ no lever pays off; re-run on E-P6.
 |---|---|---|
 | E-B1 | SwinJSCC in our setting | Dropped 26 Nov (user) |
 | E-B2 | Data-matched CNN, if gate D keeps the extra data (same pretraining and fine-tuning, CNN convergence rule; 5060, up to about 70 h) | Optional; decide at gate D (otherwise the paper states the CNN saw Imagenette only) |
-| E-B3 | The CNN's LPIPS stage continued from 36k to the patience rule (`cnn256-conv-ft-long`, `results/gen/p256-conv-long`) | Last in `q2` |
+| E-B3 | The CNN's LPIPS stage continued from 36k to the patience rule (`cnn256-conv-ft-long`, `results/gen/p256-conv-long`) | Given up 29 Nov (out of memory at every first validation after the 36k resume, 20 failures); not re-queued, since baselines are not improved further (user, 26 Nov) |
 | E-B4 | Adversarial (GAN-JSCC style) CNN | Dropped 26 Nov (user) |
 
 ### 5.3 Schedule
@@ -289,14 +309,15 @@ no lever pays off; re-run on E-P6.
 | 26 Nov (Thu) | E-P2 anneal, E-P1 sweep, probes, E-A2 | `e-a7-analog`, `e-p3-base`, `e-p3-repa1` (session 1) | E-P3 lever code |
 | 27 Nov (Fri) | E-P5 pretraining | (this week's quota is spent) | E-A3/E-A5 code, Kodak/CLIC loader |
 | 28 Nov (Sat) | E-P5 fine-tuning; **gate D**; E-P7 starts | Reset 00:00 UTC: the `-2` sessions and `a256-tx-2` push at 00:05; then E-P3 levers (venkat96r, venkatrrr, subhashhhh) | E-A3/E-A4 on the REPA receiver |
-| 29 Nov to 1 Dec | E-P7 (DiT-B) | E-P3 levers finish; **gate L** | Analyses on the REPA receiver |
-| 1-2 Dec | **Gate M**; E-P6 starts | E-A5 evaluations | |
-| 2-5 Dec | E-P6 to convergence (+ anneal) | Reset 5 Dec: E-A1 if wanted; A-series reruns | |
-| 6-10 Dec | A-series on the final receiver; E-B3 (and E-B2 if chosen) | A-series reruns | Figures and tables |
+| 29 Nov to 1 Dec | E-P7 (DiT-B); **gates D and M passed**; headline metrics; E-P6 starts 30 Nov | E-P3 screens; `e-a7-analog-2`, `a256-tx-2`, `e-a1-told` | Headline reports |
+| 1 Dec | E-P6 (8 h lost to a GPU-memory slowdown, resumed at 90k) | Screens end; **gate L** | E-A3 to E-A6 code |
+| 2-3 Dec | E-P6 pretraining to convergence, fine-tune, tests; paired against the current DiT-B | E-A5 evaluations | E-A3 to E-A6 code |
+| 3-5 Dec | E-A2 on the final receiver; dumps for the analyses | Reset 5 Dec: `e-a1-told-2`; A-series reruns | |
+| 6-10 Dec | A-series on the final receiver (and E-B2 if chosen) | A-series reruns | Figures and tables |
 | 11 Dec (Fri) | **Freeze** | **Freeze** | Results frozen for the draft |
 
-**Fallback:** if E-P6 is not converged by 8 Dec, the paper reports the 24 Nov REPA receiver (or
-E-P2's annealed one), and every analysis already exists for it. The performance levers are a
+**Fallback:** if E-P6 is not converged or not better by 8 Dec, the paper reports the current DiT-B
+fine-tune (3.1), which already beats every earlier receiver. The performance levers are a
 bonus; C1 to C4 do not depend on them.
 
 ## 6. Rules
@@ -420,8 +441,17 @@ the same table.
 
 **RTX 5060 slowdowns, 26-27 Nov, and their fixes:**
 - Speed halving after each validation (2.4, 1.2, 0.6 it/s): validation peaks at 7.47 GB on the
-  8 GB card and the Windows driver moved the overflow into system RAM. Fix:
-  `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` in both queue scripts and a restart.
+  8 GB card and the Windows driver moved the overflow into system RAM. First fix:
+  `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`; removed 27 Nov, because under WSL it crashed
+  runs with "device not ready" every 1-2.5 h. The DiT stages use activation checkpointing
+  (`--grad-checkpoint`) instead, with the default allocator.
+- 1 Dec: Windows apps on the box that use the 5060 (the Epic Games Launcher and its overlay, the
+  NVIDIA overlay) push the DiT-B run (peak 7.1 GB) into system memory: 0.04 it/s at 42 W instead
+  of 1.3 it/s at 140 W. Close them (the user had them killed on 1 Dec, all but Chrome). The
+  watchdog now restarts a stage from its checkpoint when the last two STEP speeds fall below 40%
+  of the run segment's best, or no STEP line arrives for 20 best step times; these restarts
+  (`~/slow_kills.txt`, up to 40 per stage) do not count towards the queue's 20-failure cap.
+  Windows-side GPU use: `/mnt/c/Windows/System32/nvidia-smi.exe` from WSL.
 - The 58 GB ImageNet-100 cache read 1.3 GB/s from disk (WSL read-ahead 8 MB) and trained at
   1.3 it/s; read-around off (`madvise`) gave 1.65 it/s; one `pread` per item
   (`semcom.gen.data.Rows`) from 27 Nov. The WSL VM has 7.5 GB of RAM (half the PC's 15.2 GB) and
