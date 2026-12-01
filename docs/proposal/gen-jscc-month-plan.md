@@ -18,9 +18,10 @@ conversation that produced it.
 **Where the work stands.** The best receiver is a blind 16-QAM DiT-B with REPA, pretrained on an
 ImageNet-100 subset plus Imagenette and fine-tuned on Imagenette (gates D and M passed 1 Dec),
 sampled with guidance 1.5. Against a converged CNN deep JSCC, at the same 4,096 symbols per 256 px
-image, it wins every pre-registered perceptual, realism and meaning metric, confirmed on both
+image, it wins every perceptual, realism and meaning metric computed so far, confirmed on both
 halves of the test images; the CNN keeps PSNR (1.5 to 2.0 dB); detection and the caption-text
-score tie (3.1). E-P6 (that DiT-B's pretraining continued to convergence, then fine-tuned) is
+score tie (3.1). **Four metrics of the pre-registered list (6.2) are not computed yet: LPIPS-VGG
+(which favoured the CNN on 23 Nov), MS-SSIM, KID and CMMD**; the claim waits for them. E-P6 (that DiT-B's pretraining continued to convergence, then fine-tuned) is
 training; the DiT-S REPA receiver of 24 Nov is the fallback. Of the analyses, only E-A2 (posterior)
 and the full metric list exist; E-A3 to E-A6 are still to code (5.2).
 
@@ -85,8 +86,9 @@ CLIP zero-shot and the caption-text score; the CNN keeps PSNR
 
 ### 3.1 Headline: the DiT-B receiver (extra data, guidance 1.5) against the converged CNN (1 Dec)
 
-Ours / CNN, spread set (1,000 images), same images and channel noise for both. Every score but
-PSNR is a clear win for ours (paired bootstrap 95% interval excluding 0 on both halves of the
+Ours / CNN, spread set (1,000 images), same images and channel noise for both. LPIPS-VGG,
+MS-SSIM, KID and CMMD from the pre-registered list (6.2) are still to compute. Every score below
+but PSNR is a clear win for ours (paired bootstrap 95% interval excluding 0 on both halves of the
 images); detection and the caption-text score tie. Report:
 `results/gen/analysis/p256-bft-cfg15/report` (guidance 1.0: `p256-bft/report`, where DISTS,
 ImageNet top-1 agreement and CLIP zero-shot tie).
@@ -565,4 +567,5 @@ the same table.
 | 29 Nov-1 Dec | (infra) | 5060 | Queue finished 29 Nov 18:13 UTC; the box was then idle, and down with the rest of the systems until 30 Nov 20:23 UTC |
 | 1 Dec | E-P6 | plan | Final receiver = DiT-B + extra data: `bft-cfg15` and `bft-metrics` (the current DiT-B fine-tune at guidance 1.5, full metric list at 1.0 and 1.5), then `dit256b-x100-long` (pretraining continued from 80k to the patience rule, cap 200k, `results/gen/p256-data-long`) and `dit256b-x100-long-ft` (cap 30k). Recipe levers enter only if gate L shows a clear gain worth a from-scratch DiT-B run |
 | 1 Dec | C1 | `bft-cfg15`, `bft-metrics` (5060), reports `results/gen/analysis/p256-bft{,-cfg15}/report`, `p256-repa-cfg15/report` | **Headline: the DiT-B extra-data receiver at guidance 1.5 beats the converged CNN on every pre-registered perceptual, realism and meaning metric, confirmed on both halves; only PSNR goes to the CNN; detection and the caption-text score tie.** At -5 / 0 / +5 dB, ours / CNN: LPIPS 0.308 / 0.402, 0.210 / 0.288, 0.167 / 0.246; DISTS 0.213 / 0.266, 0.170 / 0.200, 0.149 / 0.172; DreamSim 0.256 / 0.432, 0.155 / 0.234, 0.118 / 0.172; CLIP cosine 0.749 / 0.623, 0.811 / 0.729, 0.845 / 0.785; p(original class) 0.58 / 0.24, 0.67 / 0.47, 0.70 / 0.57; caption similarity 0.793 / 0.657, 0.843 / 0.782, 0.866 / 0.826; FID 60.4 / 129.2, 37.6 / 59.3, 30.2 / 42.9; PSNR 16.97 / 18.46, 19.37 / 21.29, 20.80 / 22.79 dB. At guidance 1.0 the same model ties DISTS, ImageNet top-1 agreement and CLIP zero-shot. DiT-S REPA at guidance 1.5: every metric but PSNR, detection, zero-shot and the caption-text score (ties). The metric runs at batch 16 match the CNN's batch-32 originals within numerical noise (CLIP-IQA 0.001, BRISQUE 0.008, 2 of 1,000 top-5 sets) |
+| 1 Dec | C1, 6.2 | (check) | **Correction:** the 1 Dec headline row says "every pre-registered metric"; `semantic_metrics.py` does not compute LPIPS-VGG, MS-SSIM, KID or CMMD, four of the 6.2 list. The claim stands only for the metrics computed; the four are added to the analysis suite before any claim is written |
 | 1 Dec | E-P6, rule 7 | `dit256b-x100-long` (5060), E-P3 screens (Kaggle) | **Slowdown:** from 84k the DiT-B run fell to 0.43, then 0.11 and 0.04 it/s (from 1.3); the Epic Games Launcher and its overlay on the box held GPU memory, so the run spilled into system memory (GPU at 42 W of 145). Killed the user apps on the box except Chrome (user's request), resumed from 90k at 1.33 it/s (141 W); about 8 h lost. The box watchdog now restarts a stage whose last two STEP speeds are under 40% of the segment's best, or with no STEP line for 20 best step times; these restarts (up to 40 per stage) do not count towards the 20-failure cap. **Screen watcher limit:** Kaggle serves no log for a running notebook, so screen_watch can judge a screen only after a session ends; the single-session screens cannot be stopped early. `e-p3-haste` finished 60k in one session; on validation it is ahead of the baseline on all six scores over 56-60k (DINOv2 +0.015 / +0.035 / +0.005, PSNR +0.12 / +0.12 / +0.23 dB); gate L judges it on the test set |
