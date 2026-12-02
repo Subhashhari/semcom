@@ -14,13 +14,13 @@ batch) and the CNN's output x_mse:
     for t = T-1 .. 0: one ancestral step of the prior from x_t, then
         x_{t-1} -= lr * grad_{x_t} [ zeta ||y - E(x0_hat)|| + gamma ||x_mse - D(E(x0_hat))|| ]
 with E = the CNN transmitter (16-QAM snap, straight-through gradient), D = its decoder and
-HiFi-DiffCom's settings (zeta = gamma = 0.25, lr 1, 1,000-step linear schedule, unit skip).
-DiffCom's modules (the prior's UNet and Gaussian diffusion) are imported from a clone of its
-repository made at run time (pinned commit; the repository has no licence, so nothing is copied
-into this one); the prior is OpenAI's 256x256 unconditional ImageNet model.
+HiFi-DiffCom's settings (zeta = gamma = 0.25, lr 1, 1,000-step linear schedule, unit skip), as in
+DiffCom's code (github.com/wsxtyrdd/diffcom, a8cc4d6; reimplemented here, not copied). The prior's
+UNet and Gaussian diffusion come from OpenAI's guided-diffusion (MIT licence), cloned at run time at a
+pinned commit; the prior is OpenAI's 256x256 unconditional ImageNet model.
 
     python scripts/gen_analysis/diffcom_rx.py CNN_RUN OUT_DIR SET [--n 100] [--snrs -5,0,5]
-        [--diffcom ext/diffcom] [--prior ext/256x256_diffusion_uncond.pt] [--fp32]
+        [--guided ext/guided-diffusion] [--prior ext/256x256_diffusion_uncond.pt] [--fp32]
 
 SET: spread (Imagenette's class-spread test images, every 1000/n-th of the 1,000), or clic / div2k
 (scripts/gen_analysis/ood.py's sets, first n). Caveat for spread: Imagenette's test images are
@@ -40,7 +40,7 @@ import numpy as np
 R = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(R))
 
-DIFFCOM_URL, DIFFCOM_COMMIT = "https://github.com/wsxtyrdd/diffcom.git", "a8cc4d6"
+GUIDED_URL, GUIDED_COMMIT = "https://github.com/openai/guided-diffusion.git", "22e0df8183507e13a7813f8d38d51b072ca1e67c"
 PRIOR_URL = "https://openaipublic.blob.core.windows.net/diffusion/jul-2021/256x256_diffusion_uncond.pt"
 ZETA, GAMMA, LR = 0.25, 0.25, 1.0
 
@@ -66,7 +66,7 @@ def t_start(snr_db: float, alphas_cumprod: np.ndarray) -> int:
 def main(argv: list[str]) -> None:
     n = int(opt(argv, "--n", "100"))
     snrs = [float(v) for v in opt(argv, "--snrs", "-5,0,5").split(",")]
-    dc_dir = R / opt(argv, "--diffcom", "ext/diffcom")
+    dc_dir = R / opt(argv, "--guided", "ext/guided-diffusion")
     prior = R / opt(argv, "--prior", "ext/256x256_diffusion_uncond.pt")
     fp32 = "--fp32" in argv
     dry = "--dry-run" in argv
@@ -91,8 +91,8 @@ def main(argv: list[str]) -> None:
 
     if not (dc_dir / "guided_diffusion").exists():
         dc_dir.parent.mkdir(parents=True, exist_ok=True)
-        subprocess.run(["git", "clone", "-q", DIFFCOM_URL, str(dc_dir)], check=True)
-        subprocess.run(["git", "-C", str(dc_dir), "checkout", "-q", DIFFCOM_COMMIT], check=True)
+        subprocess.run(["git", "clone", "-q", GUIDED_URL, str(dc_dir)], check=True)
+        subprocess.run(["git", "-C", str(dc_dir), "checkout", "-q", GUIDED_COMMIT], check=True)
     if not prior.exists():
         prior.parent.mkdir(parents=True, exist_ok=True)
         print("downloading the ImageNet prior", flush=True)

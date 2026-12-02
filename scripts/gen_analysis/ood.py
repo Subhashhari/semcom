@@ -41,7 +41,7 @@ def unzip_pngs(url: str, d: Path, n: int) -> None:
     data = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=1800).read()
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         for name in z.namelist():
-            if name.lower().endswith(".png"):
+            if name.lower().endswith(".png") and not Path(name).name.startswith("._"):  # skip macOS resource forks
                 (d / Path(name).name).write_bytes(z.read(name))
 
 
@@ -68,7 +68,7 @@ def dump(out: Path, root: Path, which: str, specs: list[str], snrs: list[float])
     from semcom.gen.evaluate import load_run, seed_of
     from semcom.gen.frozen import load_frozen
 
-    files = sorted((root / which).glob("*.png"))
+    files = sorted(f for f in (root / which).glob("*.png") if not f.name.startswith("._"))
     if not files:
         raise SystemExit(f"no images in {root / which}: run fetch first")
     out.mkdir(parents=True, exist_ok=True)
