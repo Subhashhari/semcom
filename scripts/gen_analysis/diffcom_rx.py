@@ -66,8 +66,10 @@ def t_start(snr_db: float, alphas_cumprod: np.ndarray) -> int:
 def main(argv: list[str]) -> None:
     n = int(opt(argv, "--n", "100"))
     snrs = [float(v) for v in opt(argv, "--snrs", "-5,0,5").split(",")]
-    dc_dir = R / opt(argv, "--guided", "ext/guided-diffusion")
-    prior = R / opt(argv, "--prior", "ext/256x256_diffusion_uncond.pt")
+    # On Kaggle, outside /kaggle/working: everything there is saved as the job's output (2 GB prior)
+    ext = Path("/tmp/semcom_ext") if Path("/kaggle").exists() else R / "ext"
+    dc_dir = Path(opt(argv, "--guided", str(ext / "guided-diffusion")))
+    prior = Path(opt(argv, "--prior", str(ext / "256x256_diffusion_uncond.pt")))
     fp32 = "--fp32" in argv
     dry = "--dry-run" in argv
     argv = [a for a in argv if a not in ("--fp32", "--dry-run")]
