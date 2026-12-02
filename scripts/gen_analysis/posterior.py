@@ -66,6 +66,7 @@ if dry:
         raise SystemExit(f"{run}: no config.yaml")
     print(f"posterior: {run.name}, n={n}, K={K}, SNRs {snrs}, etas {etas}, guidance {cfgs}, pd={pd} -> {out}")
     sys.exit(0)
+out.parent.mkdir(parents=True, exist_ok=True)
 if K < 2:
     raise SystemExit("--k must be >= 2 (the spread needs two draws)")
 
@@ -164,6 +165,8 @@ for eta, s, g in [(e, s, g) for g in cfgs for e in etas for s in snrs]:  # body 
                 f"a={a:g} {pd_psnr[i].mean():.2f} / {pd_lp[i].mean():.3f} / {res[f'pd_fid_{tag}'][i]:.1f}"
                 for i, a in enumerate(ALPHAS)))
         print("\n".join(lines[-2:] if pd else lines[-1:]), flush=True)
+        # Saved after every setting (2 Dec: a session cancelled at 10 of 12 settings lost them all).
+        np.savez_compressed(out, index=idx, kept=kept, K=K, steps=steps, **res)
 
 np.savez_compressed(out, index=idx, kept=kept, K=K, steps=steps, **res)
 print("wrote", out)
