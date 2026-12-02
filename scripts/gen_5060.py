@@ -223,6 +223,11 @@ STAGES.update({
                                                                 "--tag", "ft", "--steps", "30000", "--repa-stop", "1"] + t
                                    for t in TESTS + [TESTS[1] + ["--eval-cfg-scale", "1.5",
                                                                  "--eval-suffix", "spread-cfg1p5"]]],
+    # E-A2 on the headline DiT-B (2 Dec): the Kaggle run (e-a2-bft) was cancelled at 10 of 12
+    # settings and lost its per-image arrays; only the setting the paper pairs with the CNN is redone
+    # (guidance 1.0, eta 0, K = 8, with the perception-distortion blends).
+    "posterior-bft": [["scripts/gen_analysis/posterior.py", f"{DATA_OUT}/{BFT}", "results/gen/analysis/posterior_bft_g1.npz",
+                       "--n", "1000", "--k", "8", "--etas", "0", "--cfgs", "1", "--pd"]],
     "cnn256": [CNN256 + ["--steps", "40000"] + TESTS[1]],
     "cnn256-ft": [CNN256_FT + t for t in TESTS],
     # Reconstructions for the analysis suite (scripts/gen_analysis/specs/p256.json): the same 1,000
