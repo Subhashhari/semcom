@@ -58,3 +58,29 @@ def test_fid_is_zero_for_identical_features_and_grows_with_a_shift():
     f = rng.normal(size=(500, 4))
     assert abs(em.fid(f, f)) < 1e-6
     assert em.fid(f, f + 1.0) > 3.9
+
+
+import consistency_report as cr  # noqa: E402
+
+
+def test_auroc_matches_the_pairwise_definition_with_ties():
+    rng = np.random.default_rng(5)
+    s = rng.integers(0, 5, 60).astype(float)
+    pos = rng.random(60) < 0.4
+    p, n = s[pos], s[~pos]
+    want = ((p[:, None] > n[None]).sum() + 0.5 * (p[:, None] == n[None]).sum()) / (len(p) * len(n))
+    assert np.isclose(cr.auroc(s, pos), want)
+    assert cr.auroc(np.arange(10.0), np.arange(10) >= 5) == 1.0
+
+
+def test_crc_threshold_keeps_the_bound_and_is_the_largest():
+    rng = np.random.default_rng(6)
+    score = rng.random(400)
+    wrong = rng.random(400) < score * 0.4  # high scores fail more often
+    a = 0.05
+    t = cr.crc_threshold(score, wrong, a)
+    n = len(score)
+    risk = lambda t_: ((score <= t_) & wrong).mean()  # noqa: E731
+    assert n / (n + 1) * risk(t) + 1 / (n + 1) <= a
+    nxt = np.sort(score)[np.searchsorted(np.sort(score), t, side="right")]
+    assert n / (n + 1) * risk(nxt) + 1 / (n + 1) > a
