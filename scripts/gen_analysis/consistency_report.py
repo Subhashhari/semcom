@@ -77,6 +77,7 @@ def main(argv: list[str]) -> None:
         return default
 
     key = opt("--key", "dit")
+    sel = opt("--score", "res_sum")  # the score the risk-coverage and the accept rule use
     alphas = [float(a) for a in opt("--alphas", "0.02,0.05").split(",")]
     boot = int(opt("--boot", "1000"))
     d = np.load(argv[0])
@@ -111,19 +112,23 @@ def main(argv: list[str]) -> None:
             agree = float("nan")
         r = {"flip_rate": float(f0.mean()), "draw0_matches_metrics": agree,
              "auroc": {t: {k: auroc_ci(v, pos, rng, boot) for k, v in scores.items()} for t, pos in targets.items()}}
-        # risk-coverage for the best residual score
-        order = np.argsort(scores["res_sum"])
+        # risk-coverage for the chosen score
+        order = np.argsort(scores[sel])
         r["risk_coverage"] = {f"{c:g}": float(f0[order[: max(1, int(c * len(f0)))]].mean())
                               for c in (0.5, 0.7, 0.8, 0.9, 0.95, 1.0)}
         best = res_sum.argmin(0)
+        sim = np.einsum("jnd,knd->jkn", cls, cls)  # (N, N, n) DINOv2 cosines between the draws
+        medoid = ((sim.sum(1) - 1) / (sim.shape[0] - 1)).argmax(0)  # the draw closest to the others
+        cols = np.arange(flips.shape[1])
         r["best_of_n"] = {"draw0_flip": float(f0.mean()),
-                          "lowest_residual_flip": float(flips[best, np.arange(flips.shape[1])].mean()),
+                          "lowest_residual_flip": float(flips[best, cols].mean()),
+                          "most_central_flip": float(flips[medoid, cols].mean()),
                           "any_draw_correct": float((~flips).any(0).mean())}
         ev, od = np.arange(0, len(f0), 2), np.arange(1, len(f0), 2)
         r["crc"] = {}
         for a in alphas:
-            t = crc_threshold(scores["res_sum"][ev], f0[ev], a)
-            acc = scores["res_sum"][od] <= t
+            t = crc_threshold(scores[sel][ev], f0[ev], a)
+            acc = scores[sel][od] <= t
             r["crc"][f"{a:g}"] = {"threshold": t, "accept_rate": float(acc.mean()),
                                   "accepted_and_wrong": float((acc & f0[od]).mean()),
                                   "flip_among_accepted": float(f0[od][acc].mean()) if acc.any() else float("nan")}
@@ -134,13 +139,14 @@ def main(argv: list[str]) -> None:
         for k in scores:
             md.append(f"| {k} | " + " | ".join(
                 f"{r['auroc'][t][k][0]:.3f} [{r['auroc'][t][k][1]:.3f}, {r['auroc'][t][k][2]:.3f}]" for t in targets) + " |")
-        md.append(f"\nRisk-coverage (flip rate when accepting the lowest-residual share): "
+        md.append(f"\nRisk-coverage by {sel} (flip rate when accepting the lowest-scoring share): "
                   + ", ".join(f"{float(c) * 100:.0f}% -> {100 * v:.1f}%" for c, v in r["risk_coverage"].items()))
         b = r["best_of_n"]
-        md.append(f"\nBest of {flips.shape[0]} draws by lowest residual: flip rate {100 * b['lowest_residual_flip']:.1f}% "
-                  f"(draw 0: {100 * b['draw0_flip']:.1f}%; some draw correct for {100 * b['any_draw_correct']:.1f}% of images)")
+        md.append(f"\nBest of {flips.shape[0]} draws: lowest residual {100 * b['lowest_residual_flip']:.1f}%, most central "
+                  f"(DINOv2) {100 * b['most_central_flip']:.1f}% flips (draw 0: {100 * b['draw0_flip']:.1f}%; some draw "
+                  f"correct for {100 * b['any_draw_correct']:.1f}% of images)")
         for a, c in r["crc"].items():
-            md.append(f"\nConformal accept rule, alpha {a}: accept {100 * c['accept_rate']:.1f}% of the odd images; "
+            md.append(f"\nConformal accept rule on {sel}, alpha {a}: accept {100 * c['accept_rate']:.1f}% of the odd images; "
                       f"accepted-and-wrong {100 * c['accepted_and_wrong']:.1f}% (bound {100 * float(a):.0f}%); "
                       f"flip rate among accepted {100 * c['flip_among_accepted']:.1f}%")
     (out / "consistency_report.json").write_text(json.dumps(rep, indent=1))
