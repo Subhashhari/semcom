@@ -241,6 +241,21 @@ STAGES.update({
     # E-A3 part 2 (C4): the channel-consistency check on the headline receiver (guidance 1.5, 4 draws).
     "consistency-bft": [["scripts/gen_analysis/consistency.py", f"{DATA_OUT}/{BFT}",
                          "results/gen/analysis/consistency_bft.npz", "--n", "1000", "--draws", "4", "--cfg", "1.5"]],
+    # E-A5 (C1): out of distribution. Kodak (24) and DIV2K-valid (100), preprocessed as the training
+    # data, for the headline DiT-B (1.5), the CNN and the Imagenette-only DiT-S REPA (1.5); then the
+    # full metric list. Small sets: per-image metrics only (no set-level FID/KID claims).
+    "ood-bft": [["scripts/gen_analysis/ood.py", "fetch"]] + [
+        step for ds in ("kodak", "div2k") for step in (
+            ["scripts/gen_analysis/ood.py", "dump", f"results/gen/dump/ood-{ds}", ds, f"{DATA_OUT}/{BFT}@1.5",
+             f"{CONV256}/cnn_cbr48_qam16_blind-5to5_lpips0.1_ft_s0", f"{CONV256}/dit-S-v_cbr48_qam16_blind-5to5_repa0.5_s0@1.5"],
+            ["scripts/gen_analysis/semantic_metrics.py", f"results/gen/dump/ood-{ds}", f"results/gen/analysis/ood-{ds}/metrics",
+             f"dit15={BFT}@g1.5", "cnn=cnn_cbr48_qam16_blind-5to5_lpips0.1_ft_s0",
+             "repa15=dit-S-v_cbr48_qam16_blind-5to5_repa0.5_s0@g1.5", "--snrs", "-5,0,5", "--batch", "16"],
+            ["scripts/gen_analysis/extra_metrics.py", "features", f"results/gen/analysis/ood-{ds}/extra",
+             f"results/gen/dump/ood-{ds}/_original.npz",
+             *[f"{k}__{s}=results/gen/dump/ood-{ds}/{r}__{s}.npz" for s in ("-5", "0", "5")
+               for k, r in (("dit15", f"{BFT}@g1.5"), ("cnn", "cnn_cbr48_qam16_blind-5to5_lpips0.1_ft_s0"),
+                            ("repa15", "dit-S-v_cbr48_qam16_blind-5to5_repa0.5_s0@g1.5"))]])],
     "cnn256": [CNN256 + ["--steps", "40000"] + TESTS[1]],
     "cnn256-ft": [CNN256_FT + t for t in TESTS],
     # Reconstructions for the analysis suite (scripts/gen_analysis/specs/p256.json): the same 1,000
