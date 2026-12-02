@@ -257,6 +257,10 @@ STAGES.update({
              *[f"{k}__{s}=results/gen/dump/ood-{ds}/{r}__{s}.npz" for s in ("-5", "0", "5")
                for k, r in (("dit15", f"{BFT}@g1.5"), ("cnn", "cnn_cbr48_qam16_blind-5to5_lpips0.1_ft_s0"),
                             ("repa15", "dit-S-v_cbr48_qam16_blind-5to5_repa0.5_s0@g1.5"))]])],
+    # E-A6: the runtime table (receiver time per image vs sampling steps, batch 1 and 50, this GPU).
+    "runtime": [["scripts/gen_analysis/runtime.py", "results/gen/analysis/runtime_5060.json",
+                 f"{DATA_OUT}/{BFT}@1.5", f"{DATA_OUT}/{BFT}", f"{CONV256}/dit-S-v_cbr48_qam16_blind-5to5_repa0.5_s0@1.5",
+                 f"{CONV256}/cnn_cbr48_qam16_blind-5to5_lpips0.1_ft_s0"]],
     "cnn256": [CNN256 + ["--steps", "40000"] + TESTS[1]],
     "cnn256-ft": [CNN256_FT + t for t in TESTS],
     # Reconstructions for the analysis suite (scripts/gen_analysis/specs/p256.json): the same 1,000
