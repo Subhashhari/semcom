@@ -4,8 +4,8 @@ The single place to find where the generative JSCC work stands, what is running,
 and why. It is meant to let anyone (or any later session) pick up the work without the
 conversation that produced it.
 
-- **Last rewritten 26 Nov 2026; status updated 1 Dec.** Experiments freeze on **11 Dec**; anything unfinished then is
-  cut, not extended.
+- **Last rewritten 26 Nov 2026; status updated 1 Dec.** Experiments aim to finish by **11 Dec**; the date is a target, not a cut-off (user, 2 Dec):
+  it moves for an experiment that is crucial to the paper's claims, never for a marginal one.
 - Section 8 (Log) is the dated record of every result. Add a row there for every finished
   experiment, and update sections 1 and 5.2 when something changes.
 - The review of 16 Nov, the status of 20 Nov and the superseded weekly plans are kept unedited
