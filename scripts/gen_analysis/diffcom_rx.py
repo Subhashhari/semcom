@@ -121,7 +121,12 @@ def main(argv: list[str]) -> None:
         x_all = np.stack([load_image(paths[i], cfg.image_size) for i in idx_all])
         pos = np.linspace(0, 999, n).round().astype(int)  # which of the 1,000 are decoded here
     else:
-        files = sorted((R / "data/ood" / which).glob("*.png"))
+        if not any((R / "data/ood" / which).glob("*.png")):  # a fresh session: fetch the sets (ood.py)
+            sys.path.insert(0, str(R / "scripts" / "gen_analysis"))
+            import ood
+
+            ood.fetch(R / "data/ood")
+        files = sorted(f for f in (R / "data/ood" / which).glob("*.png") if not f.name.startswith("._"))
         x_all = np.stack([load_image(f, 256) for f in files])
         idx_all = np.arange(len(files))
         pos = np.arange(min(n, len(files)))
