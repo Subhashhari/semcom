@@ -98,7 +98,13 @@ def main(argv: list[str]) -> None:
         print("downloading the ImageNet prior", flush=True)
         urllib.request.urlretrieve(PRIOR_URL, prior)
     sys.path.insert(0, str(dc_dir))
+    import guided_diffusion.unet as gd_unet
     from guided_diffusion.script_util import create_model_and_diffusion, model_and_diffusion_defaults
+
+    # guided-diffusion's attention blocks always use its own activation checkpointing, whose backward
+    # recomputes outside any dtype context and asks for the (frozen) weights' gradients; DPS needs
+    # only the gradient in x, so the blocks run directly (more memory, less compute).
+    gd_unet.checkpoint = lambda func, inputs, params, flag: func(*inputs)
 
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model, cfg = load_run(run, dev)
@@ -127,9 +133,12 @@ def main(argv: list[str]) -> None:
     defaults = model_and_diffusion_defaults()
     defaults.update(image_size=256, num_channels=256, num_res_blocks=2, attention_resolutions="32,16,8",
                     num_head_channels=64, resblock_updown=True, use_scale_shift_norm=True, learn_sigma=True,
-                    class_cond=False, diffusion_steps=1000, noise_schedule="linear", use_fp16=False)
+                    class_cond=False, diffusion_steps=1000, noise_schedule="linear",
+                    use_fp16=(dev.type == "cuda" and not fp32))
     unet, diffusion = create_model_and_diffusion(**defaults)
     unet.load_state_dict(torch.load(prior, map_location="cpu"))
+    if defaults["use_fp16"]:  # the model's own fp16 path (as OpenAI's samplers); autocast breaks its
+        unet.convert_to_fp16()  # attention blocks, which recompute themselves in the backward pass
     unet.to(dev).eval().requires_grad_(False)
     abar = np.asarray(diffusion.alphas_cumprod)
 
@@ -167,8 +176,7 @@ def main(argv: list[str]) -> None:
             x = (np.sqrt(abar[T]) * (2 * x_mse - 1) + np.sqrt(1 - abar[T]) * torch.randn_like(x_mse)).float()
             for t in range(T - 1, -1, -1):
                 x = x.detach().requires_grad_(True)
-                with torch.autocast("cuda", dtype=torch.float16, enabled=(dev.type == "cuda" and not fp32)):
-                    o = diffusion.p_sample(unet, x, torch.tensor([t], device=dev), clip_denoised=True)
+                o = diffusion.p_sample(unet, x, torch.tensor([t], device=dev), clip_denoised=True)
                 x0_hat = o["pred_xstart"].float()
                 if t == 0:
                     x = x0_hat.detach()
