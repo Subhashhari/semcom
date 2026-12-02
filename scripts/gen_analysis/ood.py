@@ -1,12 +1,14 @@
-"""E-A5 (C1): out-of-distribution test sets, Kodak and DIV2K-valid, for the headline receiver and
+"""E-A5 (C1): out-of-distribution test sets, CLIC 2020 professional-valid and DIV2K-valid (Kodak
+when a copy is in ROOT/kodak: its host refuses scripted downloads, HTTP 401), for the headline receiver and
 the CNN. GPU job (box). Reconstructions are written in dump.py's format, so semantic_metrics.py and
 extra_metrics.py score them as they score the Imagenette test set.
 
     python scripts/gen_analysis/ood.py fetch [--root data/ood]
     python scripts/gen_analysis/ood.py dump OUT_DIR SET RUN[@G] [RUN[@G] ...] [--root data/ood] [--snrs -5,0,5]
 
-fetch  downloads Kodak (24 PNGs, 768x512) and the DIV2K validation set (100 PNGs, 2K) into ROOT.
-dump   SET is kodak or div2k. Every image is preprocessed as the training data (semcom.gen.data.
+fetch  downloads CLIC 2020 professional-valid (41 PNGs, up to 2K) and DIV2K-valid (100 PNGs, 2K)
+       into ROOT, and tries Kodak (24 PNGs, 768x512).
+dump   SET is clic, div2k or kodak. Every image is preprocessed as the training data (semcom.gen.data.
        load_image: short side resized to 256, centre crop), so the test differs from Imagenette in
        content only. For each RUN (and guidance G), each SNR: the reconstructions of all images, the
        same channel noise for every run (seeds as semcom.gen.evaluate, per batch), draw 0 of the
@@ -28,26 +30,35 @@ sys.path.insert(0, str(R))
 
 KODAK = "http://r0k.us/graphics/kodak/kodak/kodim{:02d}.png"
 DIV2K = "https://data.vision.ee.ethz.ch/cvl/DIV2K/DIV2K_valid_HR.zip"
+CLIC = "https://data.vision.ee.ethz.ch/cvl/clic/professional_valid_2020.zip"
 UA = {"User-Agent": "Mozilla/5.0 (research script)"}
 
 
+def unzip_pngs(url: str, d: Path, n: int) -> None:
+    if len(list(d.glob("*.png"))) >= n:
+        return
+    d.mkdir(parents=True, exist_ok=True)
+    data = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=1800).read()
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        for name in z.namelist():
+            if name.lower().endswith(".png"):
+                (d / Path(name).name).write_bytes(z.read(name))
+
+
 def fetch(root: Path) -> None:
+    unzip_pngs(CLIC, root / "clic", 41)
+    unzip_pngs(DIV2K, root / "div2k", 100)
     k = root / "kodak"
     k.mkdir(parents=True, exist_ok=True)
-    for i in range(1, 25):
-        f = k / f"kodim{i:02d}.png"
-        if not f.exists():
-            f.write_bytes(urllib.request.urlopen(urllib.request.Request(KODAK.format(i), headers=UA), timeout=120).read())
-    print(f"kodak: {len(list(k.glob('*.png')))} images")
-    d = root / "div2k"
-    if len(list(d.glob("*.png"))) < 100:
-        d.mkdir(parents=True, exist_ok=True)
-        data = urllib.request.urlopen(urllib.request.Request(DIV2K, headers=UA), timeout=1800).read()
-        with zipfile.ZipFile(io.BytesIO(data)) as z:
-            for name in z.namelist():
-                if name.endswith(".png"):
-                    (d / Path(name).name).write_bytes(z.read(name))
-    print(f"div2k: {len(list(d.glob('*.png')))} images")
+    try:
+        for i in range(1, 25):
+            f = k / f"kodim{i:02d}.png"
+            if not f.exists():
+                f.write_bytes(urllib.request.urlopen(urllib.request.Request(KODAK.format(i), headers=UA), timeout=120).read())
+    except OSError as e:  # the Kodak host refuses scripted downloads (HTTP 401, 2 Dec 2026)
+        print(f"kodak not downloaded ({e}); place kodim01-24.png in {k} to use it")
+    for s in ("clic", "div2k", "kodak"):
+        print(f"{s}: {len(list((root / s).glob('*.png')))} images")
 
 
 def dump(out: Path, root: Path, which: str, specs: list[str], snrs: list[float]) -> None:
