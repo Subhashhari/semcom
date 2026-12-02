@@ -62,12 +62,15 @@ def test_push_attaches_datasets_and_a_retry_keeps_them(monkeypatch):
         returncode, stdout, stderr = 0, "Kernel version 1 successfully pushed.", ""
 
     monkeypatch.setattr(kq.subprocess, "run", lambda cmd, **kw: calls.append(cmd) or Done())
-    e = {"name": "j", "runner": "posterior", "plans": ["--p"], "dataset": ["me/j-runs"], "state": "pushed",
+    e = {"name": "j", "runner": "posterior", "plans": ["--p"], "dataset": ["me/j-runs"], "input_run": ["results/x"],
+         "state": "pushed",
          "pushed_at": datetime.now(timezone.utc).isoformat()}
     assert kq.push(e)[0]
     cmd = calls[0]
     assert cmd[cmd.index("--runner") + 1] == "posterior" and cmd[cmd.index("--dataset") + 1] == "me/j-runs"
+    assert cmd[cmd.index("--input-run") + 1] == "results/x"
     monkeypatch.setattr(kq, "status", lambda n: "error")
     queue = [e]
     kq.watch(queue)
     assert queue[1]["dataset"] == ["me/j-runs"] and queue[1]["runner"] == "posterior"
+    assert queue[1]["input_run"] == ["results/x"]
