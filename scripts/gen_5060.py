@@ -228,6 +228,19 @@ STAGES.update({
     # (guidance 1.0, eta 0, K = 8, with the perception-distortion blends).
     "posterior-bft": [["scripts/gen_analysis/posterior.py", f"{DATA_OUT}/{BFT}", "results/gen/analysis/posterior_bft_g1.npz",
                        "--n", "1000", "--k", "8", "--etas", "0", "--cfgs", "1", "--pd"]],
+    # The rest of the pre-registered list (LPIPS-VGG, MS-SSIM, KID, CMMD) for the headline pair, on
+    # the full dumps already here (the dev PC's CPU took about 45 min per set and lost runs to reboots).
+    "extra-metrics-bft": [
+        ["scripts/gen_analysis/extra_metrics.py", "features", "results/gen/analysis/extra-metrics",
+         "results/gen/dump/p256-bft-full/_original.npz",
+         *[f"{k}__{s}=results/gen/dump/{d}/{r}__{s}.npz" for s in ("-5", "0", "5")
+           for k, d, r in (("dit15", "p256-bft-full", f"{BFT}@g1.5"),
+                           ("cnn", "p256-conv-full", "cnn_cbr48_qam16_blind-5to5_lpips0.1_ft_s0"))],
+         "--batch", "25"],
+        ["scripts/gen_analysis/extra_metrics.py", "report", "results/gen/analysis/extra-metrics", "dit15", "cnn"]],
+    # E-A3 part 2 (C4): the channel-consistency check on the headline receiver (guidance 1.5, 4 draws).
+    "consistency-bft": [["scripts/gen_analysis/consistency.py", f"{DATA_OUT}/{BFT}",
+                         "results/gen/analysis/consistency_bft.npz", "--n", "1000", "--draws", "4", "--cfg", "1.5"]],
     "cnn256": [CNN256 + ["--steps", "40000"] + TESTS[1]],
     "cnn256-ft": [CNN256_FT + t for t in TESTS],
     # Reconstructions for the analysis suite (scripts/gen_analysis/specs/p256.json): the same 1,000
@@ -294,7 +307,7 @@ def main() -> None:
             cmd = plan if plan[0].endswith(".py") else ["scripts/run_gen.py", *plan]  # a script, or a run_gen plan
             print(f"\n=== {n}: {' '.join(cmd)}", flush=True)
             env = None  # the metric packages live outside the training environment (semantic_metrics.py)
-            if cmd[0].endswith("semantic_metrics.py"):
+            if cmd[0].endswith(("semantic_metrics.py", "extra_metrics.py")):
                 env = {**os.environ, "PYTHONPATH": os.path.expanduser("~/evalpkgs"), "PYTHONUNBUFFERED": "1"}
             subprocess.run([sys.executable, *cmd], cwd=R, check=True, env=env)
             print(f"=== {n} step done in {(time.time() - t0) / 3600:.2f} h", flush=True)
