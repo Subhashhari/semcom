@@ -84,3 +84,16 @@ def test_crc_threshold_keeps_the_bound_and_is_the_largest():
     assert n / (n + 1) * risk(t) + 1 / (n + 1) <= a
     nxt = np.sort(score)[np.searchsorted(np.sort(score), t, side="right")]
     assert n / (n + 1) * risk(nxt) + 1 / (n + 1) > a
+
+
+def test_pair_dump_cuts_every_file_to_the_same_images(tmp_path):
+    import pair_dump as pd
+    img = np.arange(6 * 3 * 2 * 2, dtype=np.uint8).reshape(6, 3, 2, 2)
+    np.savez(tmp_path / "orig.npz", image=img, index=np.array([10, 20, 30, 40, 50, 60]), label=np.arange(6))
+    np.savez(tmp_path / "sub.npz", recon=img[[4, 1]], index=np.array([50, 20]))
+    np.savez(tmp_path / "full.npz", recon=img + 1, index=np.array([10, 20, 30, 40, 50, 60]))
+    pd.main([str(tmp_path / "out"), str(tmp_path / "orig.npz"), str(tmp_path / "sub.npz"),
+             f"a__0={tmp_path / 'sub.npz'}", f"b__0={tmp_path / 'full.npz'}"])
+    o, a, b = (np.load(tmp_path / "out" / f) for f in ("_original.npz", "a__0.npz", "b__0.npz"))
+    assert (o["index"] == [50, 20]).all() and (o["label"] == [4, 1]).all()
+    assert (a["recon"] == o["image"]).all() and (b["recon"] == o["image"] + 1).all()

@@ -269,6 +269,24 @@ STAGES.update({
     # images, so DIV2K / CLIC on Kaggle are the clean comparison).
     "diffcom-spread": [["scripts/gen_analysis/diffcom_rx.py", f"{CONV256}/cnn_cbr48_qam16_blind-5to5_lpips0.1_ft_s0",
                         "results/gen/dump/diffcom-spread100", "spread", "--n", "100", "--snrs", "-5,0,5"]],
+    # E-B5 metrics (3 Dec): the full per-image list on DiffCom's 100 images, paired with the CNN (the
+    # reconstructions DiffCom started from) and DiT-B (1.5) cut from its full dump; then paired tables.
+    "diffcom-metrics": [
+        ["scripts/gen_analysis/pair_dump.py", "results/gen/dump/diffcom-spread100-paired",
+         "results/gen/dump/p256-bft-full/_original.npz", "results/gen/dump/diffcom-spread100/diffcom__0.npz",
+         *[f"{k}__{s}=results/gen/dump/{p}__{s}.npz" for s in ("-5", "0", "5")
+           for k, p in (("diffcom", "diffcom-spread100/diffcom"), ("cnn", "diffcom-spread100/cnn"),
+                        ("dit15", f"p256-bft-full/{BFT}@g1.5"))]],
+        ["scripts/gen_analysis/semantic_metrics.py", "results/gen/dump/diffcom-spread100-paired",
+         "results/gen/analysis/diffcom-spread100/metrics", "dit15=dit15", "cnn=cnn", "diffcom=diffcom",
+         "--snrs", "-5,0,5", "--batch", "16"],
+        ["scripts/gen_analysis/extra_metrics.py", "features", "results/gen/analysis/diffcom-spread100/extra",
+         "results/gen/dump/diffcom-spread100-paired/_original.npz",
+         *[f"{k}__{s}=results/gen/dump/diffcom-spread100-paired/{k}__{s}.npz" for s in ("-5", "0", "5")
+           for k in ("dit15", "cnn", "diffcom")]],
+        *[["scripts/gen_analysis/ood_report.py", "results/gen/analysis/diffcom-spread100",
+           f"results/gen/analysis/diffcom-spread100/report_{a}_vs_{b}.md", a, b]
+          for a, b in (("dit15", "diffcom"), ("diffcom", "cnn"))]],
     # C5, second part: the posterior spread from -10 to +10 dB, the receiver never told the SNR.
     "posterior-snr-bft": [["scripts/gen_analysis/posterior.py", f"{DATA_OUT}/{BFT}", "results/gen/analysis/posterior_bft_snr.npz",
                            "--n", "500", "--k", "4", "--snrs", "-10,-7.5,-5,-2.5,0,2.5,5,7.5,10", "--etas", "0",
