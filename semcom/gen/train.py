@@ -131,11 +131,16 @@ def update_ema(ema: torch.nn.Module, model: torch.nn.Module, decay: float) -> No
 
 
 @torch.no_grad()
+@torch.no_grad()
 def validate(model, loader, cfg: GenConfig, device, use_amp: bool) -> dict[float, dict]:
     """Validation loss at each validation SNR, with fixed randomness across calls.
 
     For the DiT also the loss with every received symbol dropped ("uncond"): the gap between the
     two (cond_gain) is how much the receiver uses the channel.
+
+    No autograd graph (3 Dec): validating the raw weights, which require gradients, used to build
+    one for a whole batch. The values are the same; the memory is not (the 256 px CNN's LPIPS stage
+    ran out of memory here on 8 GB, and DiT-B's validation peaks spilled into system RAM).
     """
     model.eval()
     out = {}
