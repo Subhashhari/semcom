@@ -103,10 +103,15 @@ def main(argv: list[str]) -> None:
     import guided_diffusion.unet as gd_unet
     from guided_diffusion.script_util import create_model_and_diffusion, model_and_diffusion_defaults
 
-    # guided-diffusion's attention blocks always use its own activation checkpointing, whose backward
-    # recomputes outside any dtype context and asks for the (frozen) weights' gradients; DPS needs
-    # only the gradient in x, so the blocks run directly (more memory, less compute).
-    gd_unet.checkpoint = lambda func, inputs, params, flag: func(*inputs)
+    # guided-diffusion's own activation checkpointing asks for the (frozen) weights' gradients; DPS
+    # needs only the gradient in x. PyTorch's non-reentrant checkpointing replaces it (3 Dec: without
+    # any checkpointing the 256 px UNet's activations filled the 5060's 8 GB and spilled to system
+    # memory, 74-1,070 s per image). The model runs in its own fp16 mode, no autocast, so the
+    # recomputation sees the same dtypes as the forward pass.
+    import torch.utils.checkpoint as tuc
+
+    gd_unet.checkpoint = lambda func, inputs, params, flag: (
+        tuc.checkpoint(func, *inputs, use_reentrant=False) if flag and torch.is_grad_enabled() else func(*inputs))
 
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model, cfg = load_run(run, dev)
@@ -140,7 +145,7 @@ def main(argv: list[str]) -> None:
     defaults = model_and_diffusion_defaults()
     defaults.update(image_size=256, num_channels=256, num_res_blocks=2, attention_resolutions="32,16,8",
                     num_head_channels=64, resblock_updown=True, use_scale_shift_norm=True, learn_sigma=True,
-                    class_cond=False, diffusion_steps=1000, noise_schedule="linear",
+                    class_cond=False, diffusion_steps=1000, noise_schedule="linear", use_checkpoint=True,
                     use_fp16=(dev.type == "cuda" and not fp32))
     unet, diffusion = create_model_and_diffusion(**defaults)
     unet.load_state_dict(torch.load(prior, map_location="cpu"))
