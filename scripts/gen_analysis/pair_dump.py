@@ -3,7 +3,8 @@ different numbers of images (3 Dec: DiffCom decoded 100 of the 1,000 spread imag
 
     python scripts/gen_analysis/pair_dump.py OUT_DIR ORIGINAL.npz INDEX_FROM.npz KEY__SNR=FILE.npz ...
 
-INDEX_FROM.npz's `index` (dataset indices) picks the images. ORIGINAL.npz (a dump's _original.npz,
+INDEX_FROM.npz's `index` (dataset indices) picks the images; a file without `index` (the
+out-of-distribution dumps, ood.py) is taken to hold images 0, 1, ... in order. ORIGINAL.npz (a dump's _original.npz,
 with `image` and `index`) gives the originals; every FILE.npz (with `recon` and `index`) is cut to the
 same images in the same order and written as OUT_DIR/KEY__SNR.npz; the originals as
 OUT_DIR/_original.npz. Fails if any image is missing from any file.
@@ -18,7 +19,8 @@ import numpy as np
 
 def select(f: Path, idx: np.ndarray, key: str) -> np.ndarray:
     z = np.load(f)
-    where = {int(i): j for j, i in enumerate(z["index"])}
+    ids = z["index"] if "index" in z.files else np.arange(len(z[key]))  # OOD dumps: sorted-file order
+    where = {int(i): j for j, i in enumerate(ids)}
     missing = [int(i) for i in idx if int(i) not in where]
     if missing:
         raise SystemExit(f"{f}: {len(missing)} of the images are missing (first {missing[:5]})")

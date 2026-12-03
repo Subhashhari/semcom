@@ -287,6 +287,27 @@ STAGES.update({
         *[["scripts/gen_analysis/ood_report.py", "results/gen/analysis/diffcom-spread100",
            f"results/gen/analysis/diffcom-spread100/report_{a}_vs_{b}.md", a, b]
           for a, b in (("dit15", "diffcom"), ("diffcom", "cnn"))]],
+    # E-B5 out of distribution (3 Dec): DiffCom on CLIC (41) and DIV2K-val (100), moved from Kaggle
+    # (98 s per image here), then the same per-image list against the CNN and DiT-B (1.5) of ood-bft.
+    **{f"diffcom-{ds}": [
+        ["scripts/gen_analysis/diffcom_rx.py", f"{CONV256}/cnn_cbr48_qam16_blind-5to5_lpips0.1_ft_s0",
+         f"results/gen/dump/diffcom-{ds}", ds, "--n", "100", "--snrs", "-5,0,5"],
+        ["scripts/gen_analysis/pair_dump.py", f"results/gen/dump/diffcom-{ds}-paired",
+         f"results/gen/dump/ood-{ds}/_original.npz", f"results/gen/dump/diffcom-{ds}/diffcom__0.npz",
+         *[f"{k}__{s}=results/gen/dump/{p}__{s}.npz" for s in ("-5", "0", "5")
+           for k, p in (("diffcom", f"diffcom-{ds}/diffcom"), ("cnn", f"diffcom-{ds}/cnn"),
+                        ("dit15", f"ood-{ds}/{BFT}@g1.5"))]],
+        ["scripts/gen_analysis/semantic_metrics.py", f"results/gen/dump/diffcom-{ds}-paired",
+         f"results/gen/analysis/diffcom-{ds}/metrics", "dit15=dit15", "cnn=cnn", "diffcom=diffcom",
+         "--snrs", "-5,0,5", "--batch", "16"],
+        ["scripts/gen_analysis/extra_metrics.py", "features", f"results/gen/analysis/diffcom-{ds}/extra",
+         f"results/gen/dump/diffcom-{ds}-paired/_original.npz",
+         *[f"{k}__{s}=results/gen/dump/diffcom-{ds}-paired/{k}__{s}.npz" for s in ("-5", "0", "5")
+           for k in ("dit15", "cnn", "diffcom")]],
+        *[["scripts/gen_analysis/ood_report.py", f"results/gen/analysis/diffcom-{ds}",
+           f"results/gen/analysis/diffcom-{ds}/report_{a}_vs_{b}.md", a, b]
+          for a, b in (("dit15", "diffcom"), ("diffcom", "cnn"))]]
+       for ds in ("clic", "div2k")},
     # C5, second part: the posterior spread from -10 to +10 dB, the receiver never told the SNR.
     "posterior-snr-bft": [["scripts/gen_analysis/posterior.py", f"{DATA_OUT}/{BFT}", "results/gen/analysis/posterior_bft_snr.npz",
                            "--n", "500", "--k", "4", "--snrs", "-10,-7.5,-5,-2.5,0,2.5,5,7.5,10", "--etas", "0",
