@@ -19,13 +19,13 @@ conversation that produced it.
 pretrained on an ImageNet-100 subset plus Imagenette and fine-tuned on Imagenette, sampled with
 guidance 1.5 (3.1). E-P6 (its pretraining continued to convergence) was better by less than the
 replacement rule, so it is a footnote. **C1 is complete:** against the converged CNN (36k LPIPS
-stage) at the same 4,096 symbols per 256 px image, it wins every perceptual, realism and meaning
-metric of the pre-registered list (6.2), clear on both halves of the test images, on 708 held-out
+stage) at the same 4,096 symbols per 256 px image, it wins every perceptual and realism metric and
+every meaning metric but detection (DETR F1 ties) of the pre-registered list (6.2), clear on both halves of the test images, on 708 held-out
 test images and out of distribution (DIV2K, CLIC); the CNN keeps PSNR (1.5 to 2.4 dB) and MS-SSIM.
 **The external generative baseline (E-B5) is in:** DiffCom's posterior-sampling receiver on the
 CNN's own channel; on 100 Imagenette images DiT-B beats it on every perceptual, realism and meaning
-metric (LPIPS-Alex/VGG, DISTS, DreamSim, CLIP-IQA, BRISQUE, ConvNeXt agreement; CLIP and caption
-similarity at -5 / 0 dB), ties or wins MS-SSIM, and loses PSNR by 1.1-1.2 dB, at about 500x less
+metric except some ties (LPIPS-Alex/VGG, DISTS, DreamSim, CLIP-IQA, BRISQUE, ConvNeXt agreement at
+every SNR; CLIP similarity at -5 / 0 dB; caption similarity at -5 dB only), ties or wins MS-SSIM, and loses PSNR by 1.1-1.2 dB, at about 500x less
 receiver time (log, 3 Dec). DIV2K and CLIC follow on the 5060. C2 (no SNR knowledge needed at either end) is complete; C3
 (posterior, under-dispersed sampler), C4 (failure counts, draw-disagreement detector, conformal
 accept rule) and C5 (stream erasure, spread vs SNR) have their numbers. The CNN is not trained
