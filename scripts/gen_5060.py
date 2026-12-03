@@ -308,6 +308,22 @@ STAGES.update({
            f"results/gen/analysis/diffcom-{ds}/report_{a}_vs_{b}.md", a, b]
           for a, b in (("dit15", "diffcom"), ("diffcom", "cnn"))]]
        for ds in ("clic", "div2k")},
+    # Plan 5.4 (3 Dec, after the DiT-JSCC finding). T7: the headline DiT-B's quality at 5 / 20 / 50
+    # sampling steps (10 is the default and scored already), spread set, guidance 1.5; the times per
+    # step count are in runtime_5060.json.
+    "bft-steps": [FT256("B") + TESTS[1] + ["--sample-steps", "5", "20", "50", "--eval-cfg-scale", "1.5",
+                                           "--eval-suffix", "spread-cfg1p5-steps"]],
+    # T2b: the cost of the constellation at DiT-B scale. The headline model fine-tuned on Imagenette
+    # with analog symbols (no 16-QAM snap), as long as its own fine-tune took (best 8k, patience at
+    # 24k); initialised from the 16-QAM weights, so it is labelled as such in the tables.
+    "bft-analog": [[a for a in FT256("B")[:-8] if a not in ("--qam", "16")] + ["--out-dir", DATA_OUT, "--init-from", f"{DATA_OUT}/{BFT}",
+                   "--tag", "ft-analog", "--steps", "30000"] + t
+                   for t in (TESTS[1] + ["--eval-cfg-scale", "1.5", "--eval-suffix", "spread-cfg1p5"], TESTS[1])],
+    # T3: the cost of SNR-agnosticism. A 0 dB specialist fine-tuned from the headline model (DiT-JSCC
+    # trains one model per SNR), paired with it at 0 dB.
+    "bft-spec0": [FT256("B")[:-8] + ["--out-dir", DATA_OUT, "--init-from", f"{DATA_OUT}/{BFT}", "--snr-range", "0", "0",
+                                    "--tag", "ft-spec0", "--steps", "30000"] + t
+                  for t in (TESTS[1] + ["--eval-cfg-scale", "1.5", "--eval-suffix", "spread-cfg1p5"], TESTS[1])],
     # C5, second part: the posterior spread from -10 to +10 dB, the receiver never told the SNR.
     "posterior-snr-bft": [["scripts/gen_analysis/posterior.py", f"{DATA_OUT}/{BFT}", "results/gen/analysis/posterior_bft_snr.npz",
                            "--n", "500", "--k", "4", "--snrs", "-10,-7.5,-5,-2.5,0,2.5,5,7.5,10", "--etas", "0",
