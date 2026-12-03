@@ -264,6 +264,15 @@ STAGES.update({
     # E-A4 (C5): erase part of one stream at the receiver (zero / noise fill), DiT-B (1.5) vs the CNN.
     "erasure-bft": [["scripts/gen_analysis/erasure.py", "results/gen/analysis/erasure_bft.npz", f"{DATA_OUT}/{BFT}@1.5",
                      f"{CONV256}/cnn_cbr48_qam16_blind-5to5_lpips0.1_ft_s0", "--n", "500", "--snrs", "0,-5,5"]],
+    # E-B5 (3 Dec): DiffCom's receiver on the CNN's channel for 100 Imagenette spread images, moved
+    # here from Kaggle (diffcom_rx.py: OpenAI's ImageNet prior, told the SNR; the prior has seen these
+    # images, so DIV2K / CLIC on Kaggle are the clean comparison).
+    "diffcom-spread": [["scripts/gen_analysis/diffcom_rx.py", f"{CONV256}/cnn_cbr48_qam16_blind-5to5_lpips0.1_ft_s0",
+                        "results/gen/dump/diffcom-spread100", "spread", "--n", "100", "--snrs", "-5,0,5"]],
+    # C5, second part: the posterior spread from -10 to +10 dB, the receiver never told the SNR.
+    "posterior-snr-bft": [["scripts/gen_analysis/posterior.py", f"{DATA_OUT}/{BFT}", "results/gen/analysis/posterior_bft_snr.npz",
+                           "--n", "500", "--k", "4", "--snrs", "-10,-7.5,-5,-2.5,0,2.5,5,7.5,10", "--etas", "0",
+                           "--cfgs", "1.5"]],
     "cnn256": [CNN256 + ["--steps", "40000"] + TESTS[1]],
     "cnn256-ft": [CNN256_FT + t for t in TESTS],
     # Reconstructions for the analysis suite (scripts/gen_analysis/specs/p256.json): the same 1,000
