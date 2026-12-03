@@ -307,7 +307,14 @@ STAGES.update({
         *[["scripts/gen_analysis/ood_report.py", f"results/gen/analysis/diffcom-{ds}",
            f"results/gen/analysis/diffcom-{ds}/report_{a}_vs_{b}.md", a, b]
           for a, b in (("dit15", "diffcom"), ("diffcom", "cnn"))]]
-       for ds in ("clic", "div2k")},
+       for ds in ("clic", "div2k", "imagenetval100")},
+    # Plan 5.4, T1 (4 Dec): DiT-JSCC's test set. DiffPIR's ImageNet-val 100 (DiffCom and DiT-JSCC publish
+    # no list; prepared by imagenet_val100.py into data/ood/imagenetval100); DiT-B (1.5), the CNN and the
+    # Imagenette-only DiT-S REPA (1.5), then DiffCom and the paired reports, on all 100 and on the
+    # images whose files DiT-B never trained on (clean_pos.npz; 13 are in its pretraining subset).
+    "t1-imagenetval": [["scripts/gen_analysis/ood.py", "dump", "results/gen/dump/ood-imagenetval100", "imagenetval100",
+                        f"{DATA_OUT}/{BFT}@1.5", f"{CONV256}/cnn_cbr48_qam16_blind-5to5_lpips0.1_ft_s0",
+                        f"{CONV256}/dit-S-v_cbr48_qam16_blind-5to5_repa0.5_s0@1.5"]],
     # Plan 5.4 (3 Dec, after the DiT-JSCC finding). T7: the headline DiT-B's quality at 5 / 20 / 50
     # sampling steps (10 is the default and scored already), spread set, guidance 1.5; the times per
     # step count are in runtime_5060.json.
@@ -374,6 +381,16 @@ def check() -> None:
     print("environment OK")
 
 
+# T1, continued: the DiffCom stage for imagenetval100 and the reports on the clean subset.
+STAGES["t1-imagenetval"] += STAGES.pop("diffcom-imagenetval100") + [
+    ["scripts/gen_analysis/ood_report.py", "results/gen/analysis/diffcom-imagenetval100",
+     f"results/gen/analysis/diffcom-imagenetval100/report_{a}_vs_{b}_clean.md", a, b,
+     "--subset", "results/gen/analysis/diffcom-imagenetval100/clean_pos.npz"]
+    for a, b in (("dit15", "diffcom"), ("diffcom", "cnn"), ("dit15", "cnn"))] + [
+    ["scripts/gen_analysis/ood_report.py", "results/gen/analysis/diffcom-imagenetval100",
+     "results/gen/analysis/diffcom-imagenetval100/report_dit15_vs_cnn.md", "dit15", "cnn"]]
+
+
 def main() -> None:
     args = sys.argv[1:]
     check()
@@ -403,3 +420,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

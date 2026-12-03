@@ -1,12 +1,13 @@
 """E-A5 report: out-of-distribution sets (ood.py), per-image metrics, paired A minus B. CPU only.
 
-    python scripts/gen_analysis/ood_report.py OOD_DIR OUT.md KEY_A KEY_B [--snrs -5,0,5] [--boot 2000]
+    python scripts/gen_analysis/ood_report.py OOD_DIR OUT.md KEY_A KEY_B [--snrs -5,0,5] [--boot 2000] [--subset POS.npz]
 
 OOD_DIR = results/gen/analysis/ood-<set> with metrics/ (semantic_metrics.py) and extra/
 (extra_metrics.py features). Per SNR and metric: means for A and B and the paired difference,
 oriented so that positive = A better, with 95% bootstrap intervals on all images and on the even /
 odd halves; "clear" = all three exclude 0. Set-level metrics (FID/KID/CMMD) are left out: these sets
-have 41-100 images.
+have 41-100 images. --subset: only the images at positions POS.npz["pos"] (e.g. those a model
+never trained on).
 """
 from __future__ import annotations
 
@@ -41,15 +42,17 @@ def main(argv):
 
     snrs = opt("--snrs", "-5,0,5").split(",")
     boot = int(opt("--boot", "2000"))
+    sub = opt("--subset", None)
     d, out, a, b = Path(argv[0]), Path(argv[1]), argv[2], argv[3]
     rng = np.random.default_rng(0)
-    o_top1 = np.load(d / "metrics" / "original.npz")["in1k_top1"]
+    keep = np.load(sub)["pos"] if sub else slice(None)
+    o_top1 = np.load(d / "metrics" / "original.npz")["in1k_top1"][keep]
     md = [f"# {d.name}: {a} minus {b} (positive = {a} better)\n",
           "| SNR | metric | " + a + " | " + b + " | difference [all] (even, odd) | clear |", "|---|---|---|---|---|---|"]
     for s in snrs:
         rows = dict(METRICS)
         for name, (fold, key, sign) in rows.items():
-            A, B = np.load(d / fold / f"{a}__{s}.npz")[key], np.load(d / fold / f"{b}__{s}.npz")[key]
+            A, B = np.load(d / fold / f"{a}__{s}.npz")[key][keep], np.load(d / fold / f"{b}__{s}.npz")[key][keep]
             n = len(A)
             dv = sign * (A - B)
             parts = {h: ci(dv[p], rng, boot) for h, p in
@@ -58,7 +61,7 @@ def main(argv):
             al = parts["all"]
             md.append(f"| {s} | {name} | {A.mean():.4f} | {B.mean():.4f} | {al[0]:+.4f} [{al[1]:+.4f}, {al[2]:+.4f}] "
                       f"({parts['even'][0]:+.4f}, {parts['odd'][0]:+.4f}) | {(a if al[0] > 0 else b) if clear else 'tie'} |")
-        ag = {k: (np.load(d / "metrics" / f"{k}__{s}.npz")["in1k_top1"] == o_top1) for k in (a, b)}
+        ag = {k: (np.load(d / "metrics" / f"{k}__{s}.npz")["in1k_top1"][keep] == o_top1) for k in (a, b)}
         dv = ag[a].astype(float) - ag[b].astype(float)
         al = ci(dv, rng, boot)
         md.append(f"| {s} | ConvNeXt agreement | {ag[a].mean():.3f} | {ag[b].mean():.3f} | {al[0]:+.3f} [{al[1]:+.3f}, {al[2]:+.3f}] | "

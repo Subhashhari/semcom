@@ -23,7 +23,8 @@ pinned commit; the prior is OpenAI's 256x256 unconditional ImageNet model.
         [--guided ext/guided-diffusion] [--prior ext/256x256_diffusion_uncond.pt] [--fp32]
 
 SET: spread (Imagenette's class-spread test images, every 1000/n-th of the 1,000), or clic / div2k
-(scripts/gen_analysis/ood.py's sets, first n). Caveat for spread: Imagenette's test images are
+(scripts/gen_analysis/ood.py's sets, first n), or imagenetval100 (DiffPIR's ImageNet-val 100, as PNGs in
+data/ood/imagenetval100; plan 5.4, T1). Caveat for spread: Imagenette's test images are
 ImageNet training images, which the prior was trained on. OUT_DIR gets dump.py-format files:
 _original.npz (image, index), diffcom__<snr>.npz and cnn__<snr>.npz (recon), saved after every image.
 """
@@ -77,7 +78,7 @@ def main(argv: list[str]) -> None:
         i = argv.index("--wandb-mode")
         del argv[i:i + 2]
     run, out, which = R / argv[0], R / argv[1], argv[2]
-    if which not in ("spread", "clic", "div2k", "kodak"):
+    if which not in ("spread", "clic", "div2k", "kodak", "imagenetval100"):
         raise SystemExit(f"unknown set {which}")
     if dry:
         if not (run / "config.yaml").exists():
