@@ -325,6 +325,54 @@ no lever pays off; re-run on E-P6.
 fine-tune (3.1), which already beats every earlier receiver. The performance levers are a
 bonus; C1 to C4 do not depend on them.
 
+### 5.4 Experiment order after the DiT-JSCC finding (3 Dec)
+
+DiT-JSCC (Tan et al., IEEE TCCN 2026, arXiv 2601.03112) already has the dual-stream DINOv2 + pixel
+design, a conditional DiT on SD-VAE latents, the 4,096-symbol budget, DiffCom and CNN baselines and
+the branch ablation; it sends analog symbols, trains one model per SNR and samples 50 steps (5.3 s).
+Its code is inference-only, with no weights, so it cannot be re-run. What remains ours: 16-QAM, one
+SNR-agnostic model, 10 steps (0.2 s), study A, and the reliability analysis (C3-C5). The order below
+(from `reports/DiT JSCC submission readiness and gaps.md`, re-sorted) puts first what places us
+against DiT-JSCC and explains the gap, then the efficiency and reliability rows, then the rest.
+IDs T1-T14 as in that report.
+
+**Block 1: the comparison with DiT-JSCC (before 11 Dec, ICMLCN must-haves)**
+
+| Order | ID | Experiment | Why first | Where, cost | Needs |
+|---|---|---|---|---|---|
+| 1 | T1 | DiT-B (1.5), the CNN and DiffCom on DiffCom's 100 ImageNet-val images, -5 / 0 / +5 dB AWGN; DiT-JSCC's Table I metrics (LPIPS, DISTS, CLIP, DreamSim, DINOv2, FID-100) with its published rows beside ours | The only number on a test set DiT-JSCC uses; also unseen by DiffCom's prior | 5060: DiT-B and CNN under 1 h; DiffCom about 8.2 h overnight | DiffCom's image list and the 100 ImageNet-val images; a loader; DiT-JSCC's metric definitions (its DINOv2 0.958 at 0 dB suggests a different definition from ours) |
+| 2 | T2 | E-A7 analog twin (REPA DiT-S), paired with 16-QAM; rule written now (below) | Cost of the constellation, the first question a DiT-JSCC reader asks | Kaggle, in flight (`e-a7-analog-3`, 5 Dec); pairing 2 h | Rule below |
+| 3 | T2b | Analog DiT-B: the headline model fine-tuned with the 16-QAM snap removed, for a DiT-B-scale analog row in T1 (labelled as initialised from 16-QAM) | E-A7 is DiT-S; T1's decomposition needs the cost at DiT-B scale | 5060, hours | A `--no-qam` fine-tune flag |
+| 4 | T3 | 0 dB specialist: the headline DiT-B fine-tuned at 0 dB only, paired with the SNR-agnostic model at 0 dB | Prices SNR-agnosticism against DiT-JSCC's per-SNR models (on DiT-S a 0 dB specialist was +0.86 dB, +20.6 pts top-1) | 5060 after T2b, or a free Kaggle account (venkat96r, venkatrrr) from the 5 Dec reset | A fixed-SNR fine-tune plan |
+| 5 | T7 | Steps and latency: DiT-B at 5 / 10 / 20 / 50 steps, quality and ms, beside the CNN (5 ms), DiffCom (98 s) and DiT-JSCC (5,301 ms at 50 steps, quoted) | The efficiency claim and the latency attack | 5060, 1-2 h | `runtime.py` plus quality at each step count |
+| 6 | T10 | FID, KID, CMMD for DiffCom's images (Imagenette, CLIC, DIV2K, ImageNet-val) | Realism column of the DiffCom rows | Minutes | `extra_metrics.py report` |
+
+**Block 2: hardening the reliability claims (C3-C5; before 11 Dec)**
+
+| Order | ID | Experiment | Why | Where, cost |
+|---|---|---|---|---|
+| 7 | T5 | Detector baselines for C4 (a non-ConvNeXt classifier's max-softmax and entropy on one reconstruction, DINOv2 k-NN margin) against draw disagreement; 100+ random calibration/test splits for the conformal rule (mean and spread of coverage and accepted-and-wrong), risk-coverage curve | "Does disagreement beat a trivial detector?"; the alpha 0.05 overshoot at -5 dB on one split | Existing draws; under 1 h GPU, the rest CPU |
+| 8 | T6 | Draw spread as an SNR estimator: per-image SNR from the 4-draw spread, against the energy and M2M4 estimators of study A | Turns "spread tracks SNR" into a measured, novel result tying C2 and C5 together | About 1 h (re-draw if per-image spreads were not saved) |
+| 9 | T9 | Perception-distortion at guidance 1.5, paired with the CNN (only 1.0 is paired) | C3 at the headline setting | 5060, 2-3 h |
+| 10 | T8 | Separation (AVIF + LDPC + QAM) re-paired against DiT-B (the paired file uses DiT-S) | C1's separation clause for the headline model | About 1 h, mostly CPU |
+| 11 | T14 | Held-out 2,425 images and FID on all 3,425 (fix `--eval-images 0` not reaching `evaluate_run`) | Selection on the test set; FID bias at N = 1,000 | 5060 or Kaggle, a few hours |
+
+**Block 3: after the freeze (EUSIPCO, PIMRC, GLOBECOM, or a second round)**
+
+| Order | ID | Experiment | Where, cost |
+|---|---|---|---|
+| 12 | T13 | Small 2AFC human study (HiFiC protocol; about 10 raters x 20 images; DiT-B vs CNN vs DiffCom; Elo with bootstrap). No GPU, but raters must be found early: start organising in Block 1 | One to two days of organising |
+| 13 | T11 | Rayleigh on DiT-B (fine-tune on block Rayleigh with known h), matching DiT-JSCC Table II | 5060, hours plus evaluation |
+| 14 | T12 | Modulation order: QPSK / 16 / 64-QAM fine-tunes, gap to analog as the order grows (DeepJSCC-Q style) | Hours per order |
+| 15 | | Kodak via a mirror plus DiffCom on it (about 3 h); second bandwidth ratio (days); second DiT-B fine-tune seed; SwinJSCC in 16-QAM | Journal version |
+
+**Not run:** a from-scratch DiT-B (gate L), any retraining of DiT-JSCC (no weights or training code, 469M parameters), further CNN training (user, 3 Dec; the report's T4, scoring the 48.7k checkpoint, about 1 h, is also left out unless the user asks: the +5 dB LPIPS-VGG margin is only 0.0066), a semantic/detail split sweep (DiT-JSCC Fig. 7).
+
+**Rules written before the results (proposed 3 Dec):**
+- E-A7: if 16-QAM minus analog is within 0.5 dB PSNR and 0.02 LPIPS at 0 dB (intervals), C1 says "small cost"; otherwise C1 reports the measured cost.
+- E-A1: if told minus blind on REPA has intervals containing or below zero at every SNR, C2 transfers to the REPA receiver; otherwise C2 stays scoped to the plain DiT.
+- T1: report the gap to DiT-JSCC's published rows as measured, decomposed into the 16-QAM cost (T2, T2b), the SNR-agnostic cost (T3) and the remainder (scale, steps, training data).
+
 ## 6. Rules
 
 ### 6.1 Comparisons
