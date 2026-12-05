@@ -1,0 +1,602 @@
+[
+ {
+  "name": "ILSVRC2012_val_00000001",
+  "wnid": "n01751748",
+  "file_in_training": true,
+  "class_in_training": true
+ },
+ {
+  "name": "ILSVRC2012_val_00000011",
+  "wnid": "n01917289",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000022",
+  "wnid": "n02091244",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000033",
+  "wnid": "n02077923",
+  "file_in_training": true,
+  "class_in_training": true
+ },
+ {
+  "name": "ILSVRC2012_val_00000044",
+  "wnid": "n02097209",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000055",
+  "wnid": "n02443114",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000065",
+  "wnid": "n04371430",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000076",
+  "wnid": "n02791270",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000087",
+  "wnid": "n02483708",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000098",
+  "wnid": "n02033041",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000110",
+  "wnid": "n03594734",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000121",
+  "wnid": "n03933933",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000131",
+  "wnid": "n04252077",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000153",
+  "wnid": "n01677366",
+  "file_in_training": true,
+  "class_in_training": true
+ },
+ {
+  "name": "ILSVRC2012_val_00000164",
+  "wnid": "n03063599",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000175",
+  "wnid": "n02814533",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000187",
+  "wnid": "n04467665",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000200",
+  "wnid": "n13037406",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000212",
+  "wnid": "n04536866",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000226",
+  "wnid": "n02909870",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000239",
+  "wnid": "n02837789",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000254",
+  "wnid": "n03776460",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000266",
+  "wnid": "n04238763",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000280",
+  "wnid": "n04554684",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000293",
+  "wnid": "n01440764",
+  "file_in_training": false,
+  "class_in_training": true
+ },
+ {
+  "name": "ILSVRC2012_val_00000304",
+  "wnid": "n12985857",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000319",
+  "wnid": "n01872401",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000335",
+  "wnid": "n03902125",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000347",
+  "wnid": "n02951358",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000359",
+  "wnid": "n03657121",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000372",
+  "wnid": "n03461385",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000384",
+  "wnid": "n03649909",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000402",
+  "wnid": "n02981792",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000416",
+  "wnid": "n04428191",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000438",
+  "wnid": "n03938244",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000457",
+  "wnid": "n02085936",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000468",
+  "wnid": "n04008634",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000486",
+  "wnid": "n02486410",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000502",
+  "wnid": "n02356798",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000508",
+  "wnid": "n04251144",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000521",
+  "wnid": "n03840681",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000537",
+  "wnid": "n03000684",
+  "file_in_training": false,
+  "class_in_training": true
+ },
+ {
+  "name": "ILSVRC2012_val_00000547",
+  "wnid": "n01855672",
+  "file_in_training": true,
+  "class_in_training": true
+ },
+ {
+  "name": "ILSVRC2012_val_00000559",
+  "wnid": "n04266014",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000575",
+  "wnid": "n03532672",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000592",
+  "wnid": "n02133161",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000607",
+  "wnid": "n03598930",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000626",
+  "wnid": "n03930313",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000647",
+  "wnid": "n03584254",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000668",
+  "wnid": "n02099849",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000680",
+  "wnid": "n03788195",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000696",
+  "wnid": "n02094433",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000712",
+  "wnid": "n04517823",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000729",
+  "wnid": "n02110063",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000752",
+  "wnid": "n03538406",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000770",
+  "wnid": "n04040759",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000782",
+  "wnid": "n07836838",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000805",
+  "wnid": "n04591713",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000832",
+  "wnid": "n02093754",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000856",
+  "wnid": "n03476991",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000879",
+  "wnid": "n02871525",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000901",
+  "wnid": "n04273569",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000926",
+  "wnid": "n02168699",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00000962",
+  "wnid": "n01601694",
+  "file_in_training": true,
+  "class_in_training": true
+ },
+ {
+  "name": "ILSVRC2012_val_00000997",
+  "wnid": "n02113186",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00001016",
+  "wnid": "n03857828",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00001041",
+  "wnid": "n02966687",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00001066",
+  "wnid": "n02398521",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00001090",
+  "wnid": "n02804610",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00001112",
+  "wnid": "n02099601",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00001160",
+  "wnid": "n04429376",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00001192",
+  "wnid": "n03770439",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00001253",
+  "wnid": "n04009552",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00001288",
+  "wnid": "n01819313",
+  "file_in_training": true,
+  "class_in_training": true
+ },
+ {
+  "name": "ILSVRC2012_val_00001343",
+  "wnid": "n04026417",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00001380",
+  "wnid": "n03841143",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00001408",
+  "wnid": "n02109047",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00001461",
+  "wnid": "n01798484",
+  "file_in_training": true,
+  "class_in_training": true
+ },
+ {
+  "name": "ILSVRC2012_val_00001498",
+  "wnid": "n02134084",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00001564",
+  "wnid": "n02096294",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00001598",
+  "wnid": "n01558993",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00001652",
+  "wnid": "n01641577",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00001706",
+  "wnid": "n01756291",
+  "file_in_training": true,
+  "class_in_training": true
+ },
+ {
+  "name": "ILSVRC2012_val_00001763",
+  "wnid": "n02190166",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00001826",
+  "wnid": "n07714571",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00001892",
+  "wnid": "n03791053",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00001937",
+  "wnid": "n02109525",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00002011",
+  "wnid": "n02494079",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00002100",
+  "wnid": "n01829413",
+  "file_in_training": true,
+  "class_in_training": true
+ },
+ {
+  "name": "ILSVRC2012_val_00002193",
+  "wnid": "n03903868",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00002280",
+  "wnid": "n03000247",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00002338",
+  "wnid": "n01484850",
+  "file_in_training": true,
+  "class_in_training": true
+ },
+ {
+  "name": "ILSVRC2012_val_00002436",
+  "wnid": "n03498962",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00002563",
+  "wnid": "n02808440",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00002688",
+  "wnid": "n01773549",
+  "file_in_training": true,
+  "class_in_training": true
+ },
+ {
+  "name": "ILSVRC2012_val_00002922",
+  "wnid": "n01491361",
+  "file_in_training": true,
+  "class_in_training": true
+ },
+ {
+  "name": "ILSVRC2012_val_00003036",
+  "wnid": "n03131574",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00003202",
+  "wnid": "n02363005",
+  "file_in_training": false,
+  "class_in_training": false
+ },
+ {
+  "name": "ILSVRC2012_val_00003569",
+  "wnid": "n01728572",
+  "file_in_training": true,
+  "class_in_training": true
+ },
+ {
+  "name": "ILSVRC2012_val_00004159",
+  "wnid": "n03980874",
+  "file_in_training": false,
+  "class_in_training": false
+ }
+]
