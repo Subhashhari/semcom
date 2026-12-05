@@ -677,6 +677,22 @@ def test_fine_tune_options_are_validated():
     assert GenConfig().run_name == "dit-S_cbr48_spec0_s0"
 
 
+def test_analog_model_starts_from_a_digital_run(tmp_path):
+    """Plan 5.4, T2b: the analog twin of the 16-QAM headline is initialised from it; only the
+    constellation buffers are left over, and every shared weight is copied."""
+    from semcom.gen.model import GenJSCC
+    from semcom.gen.train import load_init
+
+    q = tiny(tmp_path, prediction="v", snr_mode="blank", digital=True, modulation_order=16)
+    src = GenJSCC(q, 32)
+    a = GenJSCC(q.replace(digital=False), 32)
+    load_init(a, src.state_dict())
+    sa = a.state_dict()
+    assert all(torch.equal(v, sa[k]) for k, v in src.state_dict().items() if k in sa)
+    with pytest.raises(ValueError):
+        load_init(a, {**src.state_dict(), "dit.not_a_weight": torch.zeros(1)})
+
+
 def test_snr_aware_transmitter_starts_from_a_blind_run_and_learns_to_use_the_snr(tmp_path):
     from semcom.gen.model import GenJSCC
     from semcom.gen.train import train
