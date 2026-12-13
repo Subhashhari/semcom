@@ -1,0 +1,109 @@
+{
+  "run_name": "dit-S-v_cbr48_qam16_blind0to20_txsnr_s0",
+  "subset": "spread",
+  "n_images": 1000,
+  "model": "dit",
+  "arm": "blind0to20",
+  "snr_mode": "blank",
+  "seed": 0,
+  "checkpoint": "best",
+  "k": 4096,
+  "bandwidth_ratio": 0.020833333333333332,
+  "device": "Tesla T4",
+  "digital": true,
+  "modulation_order": 16,
+  "symbols": {
+    "qam_usage": 0.9834465099213604,
+    "qam_kurtosis": 1.4570835461479796,
+    "qam_power": 0.8562796026468277,
+    "on_constellation": true,
+    "modulation_order": 16,
+    "power_ref": "actual",
+    "es_ref_trained": 0.8692958354949951,
+    "qam_usage@0": 0.9834465099213604,
+    "qam_kurtosis@0": 1.4570835461479796,
+    "qam_power@0": 0.8562796026468277,
+    "qam_usage@5": 0.9856072206422155,
+    "qam_kurtosis@5": 1.448381535227583,
+    "qam_power@5": 0.8619610428810119,
+    "qam_usage@10": 0.9863943627609937,
+    "qam_kurtosis@10": 1.4452982645624641,
+    "qam_power@10": 0.8642950356006622,
+    "qam_usage@15": 0.9865909859864983,
+    "qam_kurtosis@15": 1.4447933358582348,
+    "qam_power@15": 0.8651733607053756,
+    "qam_usage@20": 0.9865863836611167,
+    "qam_kurtosis@20": 1.4449409792715127,
+    "qam_power@20": 0.8655428886413574
+  },
+  "snrs": [
+    0.0,
+    5.0,
+    10.0,
+    15.0,
+    20.0
+  ],
+  "steps": [
+    10
+  ],
+  "cfg_scale": 1.0,
+  "start": 1.0,
+  "rx": "true",
+  "results": {
+    "0_10": {
+      "psnr": 18.829418182373047,
+      "lpips": 0.2751511335372925,
+      "dino_sim": 0.3972478210926056,
+      "retrieval_rank": 7.828000068664551,
+      "retrieval_top1": 0.5569999814033508,
+      "retrieval_top5": 0.7910000085830688,
+      "fid": 112.04096984863281,
+      "seconds_per_image": 0.27350411319732665,
+      "n_images": 1000
+    },
+    "5_10": {
+      "psnr": 20.69416618347168,
+      "lpips": 0.1984798014163971,
+      "dino_sim": 0.6401588320732117,
+      "retrieval_rank": 0.2409999966621399,
+      "retrieval_top1": 0.9100000262260437,
+      "retrieval_top5": 0.9869999885559082,
+      "fid": 62.286808013916016,
+      "seconds_per_image": 0.22725558829307557,
+      "n_images": 1000
+    },
+    "10_10": {
+      "psnr": 21.69214630126953,
+      "lpips": 0.16623160243034363,
+      "dino_sim": 0.7389054894447327,
+      "retrieval_rank": 0.1340000033378601,
+      "retrieval_top1": 0.9679999947547913,
+      "retrieval_top5": 0.9959999918937683,
+      "fid": 46.861724853515625,
+      "seconds_per_image": 0.22705545949935912,
+      "n_images": 1000
+    },
+    "15_10": {
+      "psnr": 22.128013610839844,
+      "lpips": 0.15410299599170685,
+      "dino_sim": 0.7744045853614807,
+      "retrieval_rank": 0.04399999976158142,
+      "retrieval_top1": 0.9810000061988831,
+      "retrieval_top5": 0.9959999918937683,
+      "fid": 41.35944366455078,
+      "seconds_per_image": 0.2272841351032257,
+      "n_images": 1000
+    },
+    "20_10": {
+      "psnr": 22.262767791748047,
+      "lpips": 0.15042710304260254,
+      "dino_sim": 0.7837695479393005,
+      "retrieval_rank": 0.026000000536441803,
+      "retrieval_top1": 0.984000027179718,
+      "retrieval_top5": 0.9990000128746033,
+      "fid": 39.3887825012207,
+      "seconds_per_image": 0.2268849709033966,
+      "n_images": 1000
+    }
+  }
+}

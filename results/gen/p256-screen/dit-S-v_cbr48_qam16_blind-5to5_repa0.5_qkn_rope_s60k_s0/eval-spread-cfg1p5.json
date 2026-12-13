@@ -1,0 +1,70 @@
+{
+  "run_name": "dit-S-v_cbr48_qam16_blind-5to5_repa0.5_qkn_rope_s60k_s0",
+  "subset": "spread",
+  "n_images": 1000,
+  "model": "dit",
+  "arm": "blind-5to5",
+  "snr_mode": "blank",
+  "seed": 0,
+  "checkpoint": "best",
+  "k": 4096,
+  "bandwidth_ratio": 0.020833333333333332,
+  "device": "Tesla T4",
+  "digital": true,
+  "modulation_order": 16,
+  "symbols": {
+    "qam_usage": 0.988760638412224,
+    "qam_kurtosis": 1.4093385721347829,
+    "qam_power": 0.9358383864164352,
+    "on_constellation": true,
+    "modulation_order": 16,
+    "power_ref": "actual",
+    "es_ref_trained": 0.9505857229232788
+  },
+  "snrs": [
+    -5.0,
+    0.0,
+    5.0
+  ],
+  "steps": [
+    10
+  ],
+  "cfg_scale": 1.5,
+  "start": 1.0,
+  "rx": "true",
+  "results": {
+    "-5_10": {
+      "psnr": 16.782039642333984,
+      "lpips": 0.32244768738746643,
+      "dino_sim": 0.4493735432624817,
+      "retrieval_rank": 5.00600004196167,
+      "retrieval_top1": 0.5389999747276306,
+      "retrieval_top5": 0.8159999847412109,
+      "fid": 79.0184097290039,
+      "seconds_per_image": 0.3150395610332489,
+      "n_images": 1000
+    },
+    "0_10": {
+      "psnr": 19.03502082824707,
+      "lpips": 0.22842322289943695,
+      "dino_sim": 0.6520028710365295,
+      "retrieval_rank": 0.4970000088214874,
+      "retrieval_top1": 0.8889999985694885,
+      "retrieval_top5": 0.9779999852180481,
+      "fid": 48.13116455078125,
+      "seconds_per_image": 0.3140981347560883,
+      "n_images": 1000
+    },
+    "5_10": {
+      "psnr": 20.33292007446289,
+      "lpips": 0.18628330528736115,
+      "dino_sim": 0.746010422706604,
+      "retrieval_rank": 0.16599999368190765,
+      "retrieval_top1": 0.9570000171661377,
+      "retrieval_top5": 0.9959999918937683,
+      "fid": 37.90660858154297,
+      "seconds_per_image": 0.3140104506015778,
+      "n_images": 1000
+    }
+  }
+}

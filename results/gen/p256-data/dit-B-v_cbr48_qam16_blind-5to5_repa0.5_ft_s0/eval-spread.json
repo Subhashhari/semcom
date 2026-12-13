@@ -1,0 +1,70 @@
+{
+  "run_name": "dit-B-v_cbr48_qam16_blind-5to5_repa0.5_ft_s0",
+  "subset": "spread",
+  "n_images": 1000,
+  "model": "dit",
+  "arm": "blind-5to5",
+  "snr_mode": "blank",
+  "seed": 0,
+  "checkpoint": "best",
+  "k": 4096,
+  "bandwidth_ratio": 0.020833333333333332,
+  "device": "NVIDIA GeForce RTX 5060",
+  "digital": true,
+  "modulation_order": 16,
+  "symbols": {
+    "qam_usage": 0.9916574208506874,
+    "qam_kurtosis": 1.3494024709445829,
+    "qam_power": 1.0171000957489014,
+    "on_constellation": true,
+    "modulation_order": 16,
+    "power_ref": "actual",
+    "es_ref_trained": 1.0200223922729492
+  },
+  "snrs": [
+    -5.0,
+    0.0,
+    5.0
+  ],
+  "steps": [
+    10
+  ],
+  "cfg_scale": 1.0,
+  "start": 1.0,
+  "rx": "true",
+  "results": {
+    "-5_10": {
+      "psnr": 17.100448608398438,
+      "lpips": 0.3534497022628784,
+      "dino_sim": 0.47469058632850647,
+      "retrieval_rank": 5.2170000076293945,
+      "retrieval_top1": 0.5659999847412109,
+      "retrieval_top5": 0.8149999976158142,
+      "fid": 77.4253921508789,
+      "seconds_per_image": 0.12052308320999146,
+      "n_images": 1000
+    },
+    "0_10": {
+      "psnr": 19.66159439086914,
+      "lpips": 0.24516898393630981,
+      "dino_sim": 0.6820209622383118,
+      "retrieval_rank": 0.3400000035762787,
+      "retrieval_top1": 0.9290000200271606,
+      "retrieval_top5": 0.9850000143051147,
+      "fid": 47.669158935546875,
+      "seconds_per_image": 0.11857876634597778,
+      "n_images": 1000
+    },
+    "5_10": {
+      "psnr": 21.126203536987305,
+      "lpips": 0.1918351948261261,
+      "dino_sim": 0.7724094390869141,
+      "retrieval_rank": 0.03799999877810478,
+      "retrieval_top1": 0.9829999804496765,
+      "retrieval_top5": 0.9980000257492065,
+      "fid": 38.033756256103516,
+      "seconds_per_image": 0.1158618471622467,
+      "n_images": 1000
+    }
+  }
+}
