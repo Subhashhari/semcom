@@ -79,12 +79,17 @@ def init_weights(run_dir: str | Path, device: torch.device) -> dict:
 def load_init(model: torch.nn.Module, weights: dict) -> None:
     """Load another run's weights. The only parameters allowed to be missing are the transmitter's
     SNR FiLM layers (they start at the identity), so an SNR-aware transmitter can start from a
-    run without them; the only ones allowed to be left over are a digital run's constellation
-    buffers (es_ref, quantiser.*), so an analog model can start from a digital run. Anything else
-    that does not match is an error."""
+    run without them; the only ones allowed to be left over (or mismatched in shape) are a digital
+    run's constellation buffers (es_ref, quantiser.*), so an analog or different-M model can start
+    from a digital run. Anything else that does not match is an error."""
+    state = model.state_dict()
+    mismatched = [k for k, v in weights.items()
+                  if k.startswith("quantiser.") and k in state and state[k].shape != v.shape]
+    if mismatched:
+        weights = {k: v for k, v in weights.items() if k not in mismatched}
     missing, unexpected = model.load_state_dict(weights, strict=False)
-    bad = [n for n in missing if ".film." not in n]
-    dropped = [n for n in unexpected if n == "es_ref" or n.startswith("quantiser.")]
+    bad = [n for n in missing if ".film." not in n and n not in mismatched]
+    dropped = mismatched + [n for n in unexpected if n == "es_ref" or n.startswith("quantiser.")]
     extra = [n for n in unexpected if n not in dropped]
     if bad or extra:
         raise ValueError(f"init weights do not match the model: missing {bad[:5]}, unexpected {extra[:5]}")

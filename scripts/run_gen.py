@@ -211,9 +211,10 @@ def main() -> None:
             print("already trained; skipping")
         tail = f"-{args.eval_suffix}" if args.eval_suffix else ""
         if args.evaluate and not (cfg.run_dir / f"eval{tail}.json").exists():
-            evaluate_run(cfg.run_dir, external=cfg.dataset != "synthetic", snrs=args.eval_snrs,
-                         steps_list=args.sample_steps, suffix=args.eval_suffix, subset=args.eval_subset,
-                         cfg_scale=args.eval_cfg_scale, start=args.eval_start, rx=args.eval_rx)
+            evaluate_run(cfg.run_dir, eval_images=args.eval_images, external=cfg.dataset != "synthetic",
+                         snrs=args.eval_snrs, steps_list=args.sample_steps, suffix=args.eval_suffix,
+                         subset=args.eval_subset, cfg_scale=args.eval_cfg_scale, start=args.eval_start,
+                         rx=args.eval_rx)
 
 
 if __name__ == "__main__":
