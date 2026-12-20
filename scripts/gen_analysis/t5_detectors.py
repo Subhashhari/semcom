@@ -68,10 +68,7 @@ def main(argv: list[str]) -> None:
     images = np.load(cfg.cache_dir / "test_images.npy", mmap_mode="r")
     lat_all = np.load(cfg.cache_dir / "test_latents.npy", mmap_mode="r")
     dino_all = np.load(cfg.cache_dir / "test_dino.npy", mmap_mode="r")
-    train_dino = np.load(cfg.cache_dir / "train_dino.npy", mmap_mode="r")
-    train_meta = json.loads((cfg.cache_dir / "meta.json").read_text(encoding="utf-8"))
-    # Build DINOv2 class prototypes from a balanced subset of training patch means if labels exist;
-    # otherwise use K-means/exemplar cosine prototypes from the cached training DINO features.
+    train_images = np.load(cfg.cache_dir / "train_images.npy", mmap_mode="r")
     idx = np.linspace(0, images.shape[0] - 1, n).round().astype(int)
     eb = cfg.eval_batch
 
@@ -83,8 +80,8 @@ def main(argv: list[str]) -> None:
     c_std = torch.tensor([0.229, 0.224, 0.225], device=dev).view(1, 3, 1, 1)
 
     def dino_cls(x: torch.Tensor) -> torch.Tensor:
-        x224 = F.interpolate(x, size=224, mode="bilinear", align_corners=False)
-        return F.normalize(dino((x224 - c_mean) / c_std), dim=-1)
+        _, cls = dino(x, cfg.grid)
+        return F.normalize(cls.float(), dim=-1)
 
     def cnx_top1(x: torch.Tensor) -> torch.Tensor:
         x224 = F.interpolate(x, size=224, mode="bilinear", align_corners=False)
@@ -111,10 +108,13 @@ def main(argv: list[str]) -> None:
     with torch.no_grad():
         orig_top1 = torch.cat([cnx_top1(batch_of(slice(a, a + eb))["image"]) for a in range(0, n, eb)]).cpu().numpy()
 
-    # Use training-set DINOv2 mean-patch embeddings (2,000 evenly spaced) as retrieval gallery for k-NN margin.
-    gal_idx = np.linspace(0, len(train_dino) - 1, min(2000, len(train_dino))).round().astype(int)
-    gal = torch.from_numpy(np.asarray(train_dino[gal_idx])).float().mean(dim=1)  # (G, D)
-    gal = F.normalize(gal.to(dev), dim=-1)
+    # Use training-set DINOv2 CLS embeddings (1,000 evenly spaced) as retrieval gallery for k-NN margin.
+    gal_idx = np.linspace(0, len(train_images) - 1, min(1000, len(train_images))).round().astype(int)
+    with torch.no_grad():
+        gal = torch.cat([
+            dino_cls(torch.from_numpy(np.asarray(train_images[gal_idx[a:a + eb]])).float().div(255).to(dev))
+            for a in range(0, len(gal_idx), eb)
+        ])
 
     rng = np.random.default_rng(0)
     report: dict = {"run": run.name, "n": n, "draws": draws, "cfg": cfg_scale, "splits": n_splits, "snrs": {}}

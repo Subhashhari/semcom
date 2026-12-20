@@ -37,8 +37,8 @@ def main(argv: list[str]) -> None:
     d = np.load(argv[0])
     out = Path(argv[1])
     out.parent.mkdir(parents=True, exist_ok=True)
-    keys = sorted((k for k in d.files if k.startswith("spread_")), key=lambda k: float(k.split("_")[1]))
-    snrs = np.array([float(k.split("_")[1]) for k in keys])
+    keys = sorted((k for k in d.files if k.startswith("spread_")), key=lambda k: float(k.split("_")[2]))
+    snrs = np.array([float(k.split("_")[2]) for k in keys])
     spreads = np.stack([d[k] for k in keys], axis=0)  # (S, N)
     n_snr, n_img = spreads.shape
     log_sp = np.log(np.clip(spreads, 1e-12, None))
